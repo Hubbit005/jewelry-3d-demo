@@ -1,4 +1,4 @@
-import {useEffect} from 'react';
+import {useCallback, useEffect, useState} from 'react';
 import {BagDrawer} from './components/BagDrawer';
 import {Collection} from './components/Collection';
 import {Configurator} from './components/Configurator';
@@ -6,12 +6,15 @@ import {Craft} from './components/Craft';
 import {Flight} from './components/Flight';
 import {Footer} from './components/Footer';
 import {Nav} from './components/Nav';
+import {Preloader} from './components/Preloader';
 import {useReducedMotion} from './hooks/useReducedMotion';
 import {startScroll} from './lib/scroll';
 
 export default function App() {
   const reduced = useReducedMotion();
   useEffect(() => startScroll(reduced), [reduced]);
+  const [progress, setProgress] = useState(0);
+  const onProgress = useCallback((p: number) => setProgress((prev) => Math.max(prev, p)), []);
 
   return (
     <>
@@ -20,13 +23,14 @@ export default function App() {
       </a>
       <Nav />
       <main id="top" className="relative">
-        <Flight reduced={reduced} />
+        <Flight reduced={reduced} onProgress={onProgress} />
         <Craft reduced={reduced} />
         <Configurator reduced={reduced} />
         <Collection />
       </main>
       <Footer />
       <BagDrawer />
+      {!reduced && <Preloader progress={progress} />}
       <div className="grain" aria-hidden />
     </>
   );
