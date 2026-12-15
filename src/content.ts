@@ -132,3 +132,79 @@ export const configure = {
   engravingMax: 18,
   cta: 'Add to bag',
 };
+
+export type Product = {id: string; name: string; image: string; alt: string; detail: string; price: number; link?: string};
+
+export const collection = {
+  eyebrow: 'The collection',
+  title: ['Four pieces,', 'one red.'] as const,
+  lede: 'Each piece carries an oval ruby from the same parcel, set in 18k yellow gold. Shown here on plain linen, as they leave the workshop.',
+  products: [
+    {
+      id: 'solitaire',
+      name: 'Ember Solitaire',
+      image: 'ring-packshot',
+      alt: 'The Ember Solitaire: an oval ruby in double claws on a gold band with pavé shoulders.',
+      detail: 'Oval ruby, 2.10 ct. Double claws, pavé shoulders.',
+      price: 6400,
+      link: '#configure',
+    },
+    {
+      id: 'drops',
+      name: 'Ember Drops',
+      image: 'ember-drops',
+      alt: 'A pair of gold earrings, each an oval ruby hanging below a round diamond.',
+      detail: 'Two oval rubies below round diamonds.',
+      price: 4900,
+    },
+    {
+      id: 'pendant',
+      name: 'Ember Pendant',
+      image: 'ember-pendant',
+      alt: 'An oval ruby pendant in four claws on a fine gold chain.',
+      detail: 'Oval ruby on a fine cable chain, 42 cm.',
+      price: 3800,
+    },
+    {
+      id: 'band',
+      name: 'Ember Band',
+      image: 'ember-band',
+      alt: 'A thin gold band with five small oval rubies across the top.',
+      detail: 'Five small rubies across a plain band.',
+      price: 2600,
+    },
+  ] as Product[],
+  set: {
+    id: 'set',
+    eyebrow: 'The Ember set',
+    title: 'Solitaire, drops and pendant',
+    body: 'The three pieces in one case, matched stone to stone.',
+    price: 14200,
+    pieces: ['ring-packshot', 'ember-drops', 'ember-pendant'],
+  },
+};
+
+export const bagCopy = {
+  title: 'Your bag',
+  empty: 'Nothing here yet. The pieces are in the collection.',
+  note: 'A concept store for a design study. Nothing is sold or charged.',
+  checkout: 'Checkout',
+  checkoutNote: 'Checkout is not part of this study.',
+};
+
+export const footer = {
+  viewing: {
+    eyebrow: 'Private viewing',
+    title: ['See it', 'by candlelight.'] as const,
+    body: 'Book an evening appointment and we will set the collection out for you, in the light it was made for.',
+    thanks: 'Thank you. This is a design study, so nothing was sent.',
+  },
+  links: [
+    ['Collection', '#collection'],
+    ['Craft', '#craft'],
+    ['Configure', '#configure'],
+    ['Back to top', '#top'],
+  ] as [string, string][],
+  disclaimer: 'Concept brand created for a design study. Pieces, prices and imagery are fictional.',
+  credit: {label: 'Design & development: Hubert Skonieczny', href: 'https://hubbit005.github.io/hubert-portfolio-v2/'},
+};

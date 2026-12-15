@@ -55,3 +55,12 @@ export function scrollToY(y: number) {
   if (lenis) lenis.scrollTo(y, {immediate: true});
   else window.scrollTo({top: y, behavior: 'instant'});
 }
+
+/** Holds the page still while a drawer is open. */
+export function lockScroll(on: boolean) {
+  if (lenis) {
+    if (on) lenis.stop();
+    else lenis.start();
+  }
+  document.documentElement.style.overflow = on ? 'hidden' : '';
+}
