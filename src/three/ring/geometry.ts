@@ -130,9 +130,11 @@ export function buildRing(q: RingQuality): Ring {
     const path = new CatmullRomCurve3([
       onEllipse(a, 1, basketY, basketRX, basketRZ),
       onEllipse(a, 0.86, GIRDLE_Y - 1.6),
-      onEllipse(a, 1.06, GIRDLE_Y - 0.1),
-      onEllipse(a, 1.06, GIRDLE_Y + 0.42),
-      onEllipse(a, 0.9, GIRDLE_Y + 0.66),
+      onEllipse(a, 1.07, GIRDLE_Y - 0.1),
+      onEllipse(a, 1.06, GIRDLE_Y + 0.34),
+      // Folds over the girdle and rests on the crown, as a real claw does.
+      onEllipse(a, 0.93, GIRDLE_Y + 0.62),
+      onEllipse(a, 0.85, GIRDLE_Y + 0.58),
     ]);
     head.push(new TubeGeometry(path, 24, clawR, q.tube, false));
     const tip = new SphereGeometry(clawR * 1.08, q.tube + 2, q.tube);
@@ -165,7 +167,8 @@ export function buildRing(q: RingQuality): Ring {
     const small = brilliantGeometry({rx: 0.46, rz: 0.46});
     keep(small.geometry);
     const angles: number[] = [];
-    for (let i = 0; i < 9; i++) angles.push(13 + i * 3.9);
+    // Runs about two thirds of the way down each shoulder, stones edge to edge.
+    for (let i = 0; i < 11; i++) angles.push(14 + i * 5.3);
     const count = angles.length * 2;
     const pave = new InstancedMesh(small.geometry, materials.pave, count);
     const up = new Vector3(0, 1, 0);

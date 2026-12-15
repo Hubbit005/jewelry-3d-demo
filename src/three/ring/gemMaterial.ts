@@ -185,7 +185,13 @@ export function createGemMaterial(geo: BufferGeometry, q: GemQuality): GemMateri
   mat.setBody = (attenuation, distanceMm) => {
     const c = attenuation;
     const s = (x: number) => -Math.log(Math.max(1e-3, Math.min(1, x))) / distanceMm;
-    mat.uniforms.uSigma.value.set(s(c.r), s(c.g), s(c.b));
+    const sigma = mat.uniforms.uSigma.value.set(s(c.r), s(c.g), s(c.b));
+    // Tint the crown reflection a little towards the body colour. Not strict
+    // physics, but a coloured stone photographed in a studio reads this way,
+    // and it keeps grazing facets from going milky white.
+    const t = [sigma.x, sigma.y, sigma.z].map((k) => Math.exp(-k * 3));
+    const peak = Math.max(...t, 1e-3);
+    mat.uniforms.uSurface.value.setRGB(...(t.map((x) => 1 + (x / peak - 1) * 0.45) as [number, number, number]));
   };
   mat.setEnvironment = (equirect, rotation) => {
     mat.uniforms.uEnv.value = equirect;
