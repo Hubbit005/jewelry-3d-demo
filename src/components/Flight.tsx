@@ -123,7 +123,7 @@ export function Flight({reduced, onProgress}: Props) {
     let lastKey = '';
     let lastPlayhead = 0;
     let velocity = 0;
-    let painted = -1;
+    let isReady = false;
 
     let playhead = 0;
     let last = performance.now();
@@ -278,9 +278,10 @@ export function Flight({reduced, onProgress}: Props) {
       ctx.globalAlpha = 1;
       if (persist > 0.01) dirty = true;
 
-      if (img === frames[frameIndex] && painted !== frameIndex) {
-        painted = frameIndex;
-        if (loaded >= Math.min(READY_AT, 6) || devFrame >= 0) (window as unknown as {__ready?: boolean}).__ready = true;
+      // Ready once the exact frame is on screen and a first handful has arrived.
+      if (!isReady && img === frames[frameIndex] && (loaded >= Math.min(READY_AT, 6) || devFrame >= 0)) {
+        isReady = true;
+        (window as unknown as {__ready?: boolean}).__ready = true;
       }
     };
 

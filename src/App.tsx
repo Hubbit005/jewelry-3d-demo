@@ -1,4 +1,5 @@
 import {useEffect} from 'react';
+import {Craft} from './components/Craft';
 import {Flight} from './components/Flight';
 import {useReducedMotion} from './hooks/useReducedMotion';
 import {startScroll} from './lib/scroll';
@@ -11,10 +12,10 @@ export default function App() {
     <>
       <main id="top" className="relative">
         <Flight reduced={reduced} />
-        {/* Stage 7 fills the rest of the page; this keeps the pin honest until then. */}
+        <Craft reduced={reduced} />
         <section aria-label="Coming next" className="relative z-10 grid min-h-svh place-items-center bg-bg-2 px-6 text-center">
           <p className="display text-[clamp(40px,6vw,96px)] text-fg">
-            Craft, <em>configurator</em>, collection.
+            <em>Configurator</em>, collection.
           </p>
         </section>
       </main>
