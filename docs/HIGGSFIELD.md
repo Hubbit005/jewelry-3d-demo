@@ -13,5 +13,6 @@ Limit projektu: **400 kredytów**. Do 15.12.2026 każda generacja po zgodzie Hub
 | 15.12.2026 | Próba filmu: ujęcie 1, K0 → K1, 5 s | Kling 4.0 | 720p, 16:9 | 12,50 | 129,50 |
 | 15.12.2026 | Kadry startowe pętli × 3 | GPT Image 2.6, xhigh | 2k, 16:9 | 10,50 | 140,00 |
 | 15.12.2026 | Pętle makro × 3, 6 s | Kling 4.0 | 1080p, 16:9 | 67,50 | 207,50 |
+| 15.12.2026 | Film finalny: 4 ujęcia × 5 s (po „tak” Huberta) | Kling 4.0 | 4K, 16:9 | 180,00 | 387,50 |
 
-Pozostało z limitu: **192,50**. Z planu zostało: film finalny 4K (180,00, czeka na „tak” Huberta) i rezerwa 7,50.
+Pozostało z limitu: **12,50** (rezerwa planu 7,50 + 5,00 poza planem).

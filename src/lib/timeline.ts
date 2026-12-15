@@ -3,8 +3,8 @@ import {clamp, easeOutCubic, range} from './math';
 
 /**
  * The pinned flight around the ring. `u` is scroll progress through the
- * section, `t` is camera time: 0 hero, 1 stone, 2 setting, 3 band, 4 wide.
- * See docs/PLAN.md §3.
+ * section, `t` is film time in shots: 0 wide, 1 stone from above, 2 setting
+ * in profile, 3 pavé, 4 wide with the ring turned (lib/frames.ts).
  */
 export const BEATS: Beat[] = [
   [0, 0],
@@ -13,8 +13,8 @@ export const BEATS: Beat[] = [
   [0.36, 1], // stop 1: stone
   [0.48, 2], // down to the profile
   [0.62, 2], // stop 2: setting
-  [0.74, 3], // drop and look into the band
-  [0.88, 3], // stop 3: engraving
+  [0.74, 3], // along the shoulder
+  [0.88, 3], // stop 3: pavé
   [0.95, 4], // fast pull back to the wide shot
   [1, 4],
 ];

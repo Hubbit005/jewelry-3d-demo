@@ -149,3 +149,24 @@ Seamless looping macro shot. Locked-off camera, perfectly still. A long soft war
 ```
 Seamless looping macro shot. Locked-off camera, perfectly still. As the light shifts very slightly, the tiny diamonds twinkle: small white star sparkles and rainbow flashes pop and fade one after another along the row, the soft bokeh at the edges glimmers, and the red glow behind breathes slowly. The diamonds and gold beads stay perfectly rigid. The last frame matches the first frame exactly. Slow, calm, delicate. No cuts, no morphing, no new objects, no text.
 ```
+
+## 10. Film finalny, 4 ujęcia (15.12.2026)
+
+- Model: Kling 4.0, image-to-video, 4K, 5 s, 16:9. Każde ujęcie zaczyna się i kończy na wybranej klatce kluczowej, więc styki między ujęciami to te same obrazy.
+- Wygenerowane po „tak” Huberta dla próby (pozycja 08).
+- Ujęcie 1 (K0 A → K1 A, job 4802f628): prompt jak w próbie 08.
+
+**Ujęcie 2** (K1 A → K2 A, job 0e82f632)
+```
+One continuous, slow, perfectly smooth cinematic camera move on a motion-control rig. Start: close above the ruby ring, looking down onto the crown of the oval ruby. The camera descends in a single steady arc, moving down and slightly closer until it is level with the stone, ending on a close eye-level view of the setting: the ruby in profile, the double claws curling over its girdle, the open gold gallery and the arches of the cathedral shoulders. The ring itself never moves and keeps exactly the same rigid shape: same oval ruby, same four double gold claws, same pavé shoulders, same band. Only the camera moves. As the viewing angle changes, red fire shifts inside the ruby, facet sparkles flicker, highlights travel slowly across the polished gold, and the red glow on the black obsidian beneath breathes softly. Constant speed, no cuts, no zoom pumping, no shaking, no morphing, no new objects, no text.
+```
+
+**Ujęcie 3** (K2 A → K3 B, job b1732819)
+```
+One continuous, slow, perfectly smooth cinematic macro camera move on a motion-control rig. Start: a close eye-level view of the ruby ring's setting, the ruby glowing above the gold claws and cathedral shoulders. The camera glides in toward the right shoulder and slides down along it, rotating gently so the shoulder rises diagonally through the frame, ending in an extreme macro of the row of tiny pavé diamonds running up toward the ruby, which melts into a soft out-of-focus red glow above. The ring itself never moves and keeps exactly the same rigid shape: same oval ruby, same double gold claws, same single row of pavé diamonds, same band. Only the camera moves, and the focus pulls smoothly from the ruby to the diamonds. Tiny white and rainbow sparkles flicker on the diamonds, a long warm highlight travels along the polished gold. Constant speed, no cuts, no zoom pumping, no shaking, no morphing, no new objects, no text.
+```
+
+**Ujęcie 4** (K3 B → K4 A, job 8c0a5fb8)
+```
+One continuous, slow, perfectly smooth cinematic camera move on a motion-control rig. Start: an extreme macro of the pavé diamonds on the ring's shoulder, the ruby a soft red glow above. The camera pulls back and rises in a single steady move, the focus widening, revealing the whole ruby ring standing upright on the black obsidian surface, while the ring slowly turns on the spot by about 60 degrees, as if on a hidden turntable. It ends on a wide night shot: the ring small in the centre of the frame in three-quarter view, the warm beam of light from the upper left, the red caustic glow on the black surface, the soft amber bokeh behind. The ring keeps exactly the same rigid shape throughout: same oval ruby, same four double gold claws, same pavé shoulders, same band. Red fire shifts inside the ruby as it turns, highlights travel across the gold. Constant speed, no cuts, no zoom pumping, no shaking, no morphing, no new objects, no text.
+```

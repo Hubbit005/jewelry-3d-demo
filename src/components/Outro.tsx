@@ -14,7 +14,7 @@ export function Outro({ref, still}: {ref?: Ref<HTMLDivElement>; still?: boolean}
           : 'pointer-events-none absolute inset-0 z-20 grid place-items-center px-5 text-center'
       }
     >
-      <p className="display text-[clamp(52px,9.5vw,176px)]">
+      <p className="display text-[clamp(52px,9.5vw,176px)] [text-shadow:0_0_48px_rgba(11,9,8,0.7)]">
         <span className="block overflow-hidden pb-[0.08em]">
           <span data-line className="block text-fg" style={{transform: hidden}}>
             {outro.lines[0]}

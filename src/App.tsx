@@ -1,6 +1,5 @@
 import {useEffect} from 'react';
 import {Flight} from './components/Flight';
-import {RingCanvas} from './components/RingCanvas';
 import {useReducedMotion} from './hooks/useReducedMotion';
 import {startScroll} from './lib/scroll';
 
@@ -10,7 +9,6 @@ export default function App() {
 
   return (
     <>
-      <RingCanvas reduced={reduced} />
       <main id="top" className="relative">
         <Flight reduced={reduced} />
         {/* Stage 7 fills the rest of the page; this keeps the pin honest until then. */}
