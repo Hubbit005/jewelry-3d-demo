@@ -4,7 +4,7 @@ import {bag, formatPrice} from '../lib/bag';
 import {detectQuality} from '../lib/quality';
 import {onFrame} from '../lib/scroll';
 import type {Configurator as Stage} from '../three/configurator';
-import {METALS, METAL_TONES, STONES, type MetalId, type StoneId} from '../three/ring/materials';
+import {METALS, METAL_TONES, STONES, type MetalId, type StoneId} from '../three/ring/presets';
 
 const STONE_IDS = Object.keys(STONES) as StoneId[];
 const METAL_IDS = Object.keys(METALS) as MetalId[];
