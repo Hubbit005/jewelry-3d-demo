@@ -191,7 +191,7 @@ export function createGemMaterial(geo: BufferGeometry, q: GemQuality): GemMateri
     // and it keeps grazing facets from going milky white.
     const t = [sigma.x, sigma.y, sigma.z].map((k) => Math.exp(-k * 3));
     const peak = Math.max(...t, 1e-3);
-    mat.uniforms.uSurface.value.setRGB(...(t.map((x) => 1 + (x / peak - 1) * 0.45) as [number, number, number]));
+    mat.uniforms.uSurface.value.setRGB(...(t.map((x) => 1 + (x / peak - 1) * 0.65) as [number, number, number]));
   };
   mat.setEnvironment = (equirect, rotation) => {
     mat.uniforms.uEnv.value = equirect;
