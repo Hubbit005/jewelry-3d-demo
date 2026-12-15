@@ -19,3 +19,133 @@ Luxury jewellery packshot. A single solitaire ring: an oval brilliant-cut ruby, 
 ```
 Luxury jewellery packshot. A single solitaire ring: an oval brilliant-cut ruby, deep pigeon-blood red, about 2 carats, held by four double claws in polished 18k yellow gold, slim cathedral shoulders set with tiny round white diamonds, a fine plain band. The ring stands upright on its band, seen from the front and slightly above, camera about 20 degrees above the horizon. The stone sits perfectly level on top of the ring: its flat table facet is horizontal and faces straight up, parallel to the top of the band, not tilted toward the camera. From this angle the table reads as a narrow horizontal oval and the crown facets and claws are seen from the side. Seamless warm greige paper background, soft overhead softbox light with one crisp specular highlight on the gold, subtle soft contact shadow under the band, realistic reflections and red fire inside the ruby, sharp focus across the whole ring, macro product photography, 100mm lens, calm and minimal. No text, no logo, no props, no hands.
 ```
+
+---
+
+Od 15.12.2026 obowiązuje zatwierdzony przez Huberta plan na 390 kredytów (całość jednym „tak”). Oryginały 2k zapisane jako WebP q94 (wizualnie bez strat); pełne PNG można pobrać z Higgsfield po ID zadania. Wybrane warianty oznaczone **pogrubieniem**.
+
+## 03. Klatki kluczowe filmu, K0 (15.12.2026)
+
+- Pliki: `film-k0-wide-night-{a,b}_gpt-image-2-6_xhigh-2k.webp`
+- Model: GPT Image 2.6, xhigh, 2k, 16:9, referencja: packshot finałowy (job a76b913c)
+- Wybrany: **A** (432926c5). Mniejszy pierścionek, więcej miejsca na tytuł, czerwona kaustyka po stronie zgodnej z kierunkiem światła.
+
+```
+Cinematic night still, 16:9, opening wide shot of a luxury jewellery film. The subject is the exact ring from the reference image: an oval brilliant-cut ruby, deep pigeon-blood red, held by four double claws in polished 18k yellow gold, slim cathedral shoulders with a single row of tiny round white diamonds running about two thirds down each shoulder, a fine plain round band. The ring stands upright on its band, seen from the front and slightly above, camera about 15 degrees above the surface. The stone sits perfectly level on top, its table facing straight up. The ring is small and placed in the exact centre of the frame, about one third of the frame height, with wide dark negative space on both sides. Night scene: the ring stands on a polished black obsidian surface with a faint mirror reflection beneath it. Deep warm-black background with very soft, distant amber bokeh. A single narrow warm-white beam of light from the upper left passes through the ruby, so the stone glows red from within and casts a soft red caustic glow onto the black surface beside the band. Low-key, rich contrast, fine film grain, 100mm macro lens look, photoreal. No text, no logo, no hands, no other objects.
+```
+
+## 04. Klatki kluczowe filmu, K1–K4 (15.12.2026)
+
+- Model: GPT Image 2.6, xhigh, 2k, 16:9, 2 warianty każdej. Referencje: packshot (a76b913c) + K0 A (432926c5), żeby trzymać ten sam pierścionek i ten sam plan nocny.
+- Wspólny początek promptu (K1, K2, K4): „Cinematic night still, 16:9, the next/a later/the closing shot of the same jewellery film as the second reference image: the same ring, the same polished black obsidian surface, the same warm-black background with soft amber bokeh, the same single warm-white beam of light from the upper left. The ring is exactly the ring from the references: an oval brilliant-cut ruby, deep pigeon-blood red, held by four double claws in polished 18k yellow gold, slim cathedral shoulders with a single row of tiny round white diamonds, a fine plain band; the stone sits level, table facing straight up.” Wspólne zakończenie: „Low-key, rich contrast, fine film grain, 100mm macro lens look, photoreal. No text, no logo, no hands, no other objects.”
+
+**K1, kamień z góry**. Pliki `film-k1-stone-from-above-{a,b}…`. Wybrany **A** (4c1671ba): łapki najbliższe packshotowi.
+```
+Close macro from above: the camera has flown in and up, now about 60 degrees above the surface, looking down onto the crown of the ruby. The oval ruby is in the exact centre of the frame and fills about half of the frame height, its long axis horizontal, the four double claws gripping it clearly visible, the top of the gold shoulders falling away below. The beam of light passes through the stone: bright red fire and crisp facet reflections inside the ruby, a red caustic glow pooling on the black surface beneath. Shallow depth of field, the band falls softly out of focus.
+```
+
+**K2, profil oprawy**. Pliki `film-k2-setting-profile-{a,b}…`. Wybrany **A** (c8569731): B pokazywał obrączkę jak leżącą, niespójnie z K0.
+```
+Macro side profile at eye level: the camera is level with the stone and close, looking at the setting exactly from the side. In the centre of the frame: the ruby in profile with its crown and pavilion, two double claws curling up over the girdle onto the crown, the open gold gallery beneath the stone and the graceful arch of the cathedral shoulder rising to meet it, the first tiny pavé diamonds on the shoulder sparkling. The ruby glows deep red with the light passing through it. Shallow depth of field, the far side of the band soft.
+```
+
+**K3, pavé wzdłuż ramienia**. Pliki `film-k3-pave-shoulder-{a,b}…`. Wybrany **B** (2fca085c): rząd diamencików po przekątnej, rubin na środku u góry.
+```
+Extreme macro gliding along one shoulder: the row of tiny round pavé diamonds in fine gold beads runs from the lower centre of the frame diagonally up toward the ruby at the upper centre. The nearest diamonds are razor sharp, sparkling with tiny white and rainbow glints; the polished gold catches one long warm highlight. The ruby above is a large, soft, out-of-focus deep red glow. Very shallow depth of field.
+```
+
+**K4, plan ogólny, pierścionek obrócony**. Pliki `film-k4-wide-turned-{a,b}…`. Wybrany **A** (601b7517): wiązka światła i skala jak w K0.
+```
+The ring has turned about 60 degrees on the spot, so it is now seen in three-quarter view: the band reads as a narrow ellipse and one shoulder faces the camera. Camera about 15 degrees above the surface. The ring is small and placed in the exact centre of the frame, about one third of the frame height, with wide dark negative space on both sides. The ruby glows red from within and casts a soft red caustic onto the black surface.
+```
+
+## 05. Packshoty kolekcji (15.12.2026)
+
+- Model: GPT Image 2.6, xhigh, 2k, 4:5, 2 warianty, referencja: packshot (a76b913c). Ten sam papier, światło i obiektyw co pierścionek.
+- Wspólne zakończenie: „Seamless warm greige paper background, soft overhead softbox light with one crisp specular highlight on the gold, subtle soft contact shadow(s), realistic red fire inside the ruby/rubies, sharp focus, macro product photography, 100mm lens, calm and minimal. No text, no logo, no props, no hands.”
+
+**Ember Drops**. Pliki `collection-ember-drops-{a,b}…`. Wybrany **A** (42c52251).
+```
+Luxury jewellery packshot in exactly the same style, background, light and camera as the reference image. The subject is a pair of drop earrings from the same collection as the reference ring: each earring is a small round white diamond stud in a 18k yellow gold setting, with an oval brilliant-cut ruby, deep pigeon-blood red, hanging below it on a short fine gold link, the ruby held by four double claws exactly like the ring. The pair lies side by side on the paper, slightly apart and parallel, shot from about 40 degrees above, the rubies facing the camera. … no ring.
+```
+
+**Ember Pendant**. Pliki `collection-ember-pendant-{a,b}…`. Wybrany **A** (ceccb56b).
+```
+Luxury jewellery packshot in exactly the same style, background, light and camera as the reference image. The subject is a pendant from the same collection as the reference ring: an oval brilliant-cut ruby, deep pigeon-blood red, held by four double claws in polished 18k yellow gold exactly like the ring, hanging from a small bail set with three tiny round white diamonds, on a fine 18k gold cable chain. The chain lies on the paper in a soft open loop, the pendant at the lower centre of the frame, the ruby facing the camera, shot from about 40 degrees above. … no ring.
+```
+
+**Ember Band**. Pliki `collection-ember-band-{a,b}…`. Wybrany **A** (be8233cf): okrąglejsza szyna (oba warianty mają lekko spłaszczony wierzch).
+```
+Luxury jewellery packshot in exactly the same style, background, light and camera as the reference image. The subject is a band ring from the same collection as the reference ring: a slim polished 18k yellow gold band, its upper half set with a single row of seven small oval rubies, deep pigeon-blood red, laid east-west and held in fine shared gold claws, no centre stone. The band stands upright on the paper, seen from the front and slightly above, camera about 20 degrees above the horizon, the row of rubies across the top facing the camera.
+```
+
+## 06. Kampania, bez twarzy (15.12.2026)
+
+- Model: GPT Image 2.6, max, 2k, 2 warianty. Osoby wygenerowane, bez twarzy, bez wizerunku prawdziwych osób.
+- Wspólne zakończenie: „Natural skin texture with fine detail, (short almond nails with a sheer nude polish). Shallow depth of field, rich low-key contrast, fine film grain, editorial. No face, no text, no logo, no other jewellery.”
+
+**Dłoń na aksamicie**, 4:5, referencja: packshot. Pliki `campaign-hand-velvet-{a,b}…`. Wybrany **A** (0f447d43).
+```
+High-jewellery campaign photograph, night. Close-up of a woman's hand resting gracefully on deep oxblood-red silk velvet, fingers relaxed, wearing on the ring finger the exact ring from the reference image: an oval brilliant-cut ruby, deep pigeon-blood red, held by four double claws in polished 18k yellow gold, slim cathedral shoulders with a single row of tiny round white diamonds, a fine plain band. The stone sits level on top of the finger and faces the camera. A single narrow warm-white beam of light from the upper left falls across the hand and passes through the ruby, so the stone glows red from within and throws a small red caustic onto the skin; the rest of the frame sinks into warm-black shadow. 100mm macro lens.
+```
+
+**Dłoń przy obojczyku, wisior**, 4:5, referencje: packshot + Ember Pendant A. Pliki `campaign-collarbone-pendant-{a,b}…`. Wybrany **A** (04ab9bf8).
+```
+High-jewellery campaign photograph, night. A woman in a black silk slip dress with a low open neckline; the crop runs from just below her chin to the middle of her chest, so her face is completely out of frame. Her right hand rests lightly at her collarbone, wearing on the ring finger the exact ring from the first reference image (oval ruby in four double gold claws, slim pavé cathedral shoulders, fine gold band). Around her neck hangs the exact pendant from the second reference image: an oval ruby in four double gold claws below a small diamond-set bail, on a fine 18k gold cable chain, the ruby resting just below the collarbone. A single narrow warm-white beam of light from the upper left catches the collarbone, the hand and both rubies, which glow deep red; the rest falls into warm-black shadow. 85mm lens.
+```
+
+**Kolczyk z profilu**, 4:5, referencja: Ember Drops A. Pliki `campaign-earring-profile-{a,b}…`. Wybrany **A** (ce0670d9): B pokazywał fragment policzka.
+```
+High-jewellery campaign photograph, night. Seen from slightly behind and to the side: a woman's ear, neck and bare shoulder, dark hair swept up into a low smooth knot. Her head is turned away from the camera, so her face is not visible at all; only the ear, the soft line of the jaw in shadow, the long neck and the shoulder are in frame. She wears the exact drop earring from the reference image: a round white diamond stud in 18k yellow gold with an oval brilliant-cut ruby, deep pigeon-blood red, hanging below it in four double gold claws. A single narrow warm-white beam of light from the upper left catches the earring, and the ruby glows red against the skin of her neck, throwing a faint red light onto it; the rest of the frame sinks into warm-black shadow. 100mm lens.
+```
+
+**Makro przy świecy**, 3:2, referencja: packshot. Pliki `campaign-candle-macro-{a,b}…`. Wybrany **A** (9e108465).
+```
+High-jewellery campaign photograph, candlelight. Extreme close-up of a woman's fingers, the hand slightly curled, wearing the exact ring from the reference image: an oval brilliant-cut ruby, deep pigeon-blood red, held by four double claws in polished 18k yellow gold, slim cathedral shoulders with a single row of tiny round white diamonds, a fine plain band. The ring sits in the centre of the frame in sharp focus. Behind the hand a single candle flame burns far out of focus, a large soft amber glow with round bokeh. The candlelight passes through the ruby and scatters small red sparks of light across the skin of the neighbouring finger; the gold glows warm. Everything else falls into deep warm-black darkness. 100mm macro lens, very shallow depth of field, intimate and cinematic.
+```
+
+## 07. Kadry startowe pętli (15.12.2026)
+
+- Model: GPT Image 2.6, xhigh, 2k, 16:9, 1 wariant, referencje: packshot + K0 A.
+
+**Iskry w rubinie** (`loop-start-ruby-sparks…`, bc455671)
+```
+Cinematic night still, 16:9, extreme macro inside the ruby of the ring from the references: the camera is so close that the oval brilliant-cut ruby, deep pigeon-blood red, fills most of the frame. Crisp geometric facets, deep red and crimson planes, a few bright white-hot sparks of light and tiny flashes of orange fire scattered across the facets, one polished 18k gold double claw curling over the edge at the right. The edges of the frame fall off into warm-black darkness. Very shallow depth of field, rich low-key contrast, fine film grain, 100mm macro lens with extension tubes, photoreal, abstract and luxurious. No text, no logo, no hands.
+```
+
+**Światło na złocie** (`loop-start-gold-light…`, ece79227)
+```
+Cinematic night still, 16:9, extreme macro of polished 18k yellow gold: the smooth curve of the plain band of the ring from the references sweeps diagonally across the frame from lower left to upper right, mirror-polished, reflecting a single long soft warm-white highlight in its centre and deep amber tones at its edges. A faint red glow from the ruby, out of frame, tints the far end of the metal. Everything else is warm-black darkness with faint amber bokeh. Very shallow depth of field, rich low-key contrast, fine film grain, 100mm macro lens, photoreal, minimal and luxurious. No text, no logo, no hands, no stones in focus.
+```
+
+**Migoczące pavé** (`loop-start-pave-glitter…`, 33651684)
+```
+Cinematic night still, 16:9, extreme macro of the pavé on the ring from the references: a row of tiny round white diamonds set in fine 18k gold beads runs horizontally across the middle of the frame, seen from slightly above. A few diamonds in the centre are razor sharp and throw tiny white star sparkles and small rainbow flashes; the row melts into soft round bokeh toward both edges. Beneath and above, warm-black darkness with a faint red glow from the ruby out of frame. Very shallow depth of field, rich low-key contrast, fine film grain, 100mm macro lens, photoreal, delicate and luxurious. No text, no logo, no hands.
+```
+
+## 08. Próba filmu: ujęcie 1, K0 → K1 (15.12.2026)
+
+- Model: Kling 4.0, image-to-video, 720p, 5 s, 16:9. Pierwsza klatka K0 A, ostatnia K1 A. Job 87722f56.
+
+```
+One continuous, slow, perfectly smooth cinematic camera move on a motion-control rig. Start: the wide night shot of the ruby ring standing on black obsidian. The camera glides forward and rises in a single steady arc toward the ring and ends close above the ruby, looking down onto its crown. The ring itself never moves and keeps exactly the same rigid shape: same oval ruby, same four double gold claws, same pavé shoulders, same band. Only the camera moves. As the viewing angle changes, red fire shifts inside the ruby, facet sparkles flicker, highlights travel slowly across the polished gold, and the red caustic glow on the black surface breathes softly. Constant speed, no cuts, no zoom pumping, no shaking, no morphing, no new objects, no text.
+```
+
+## 09. Pętle makro (15.12.2026)
+
+- Model: Kling 4.0, image-to-video, 1080p, 6 s, 16:9. Pierwsza i ostatnia klatka to ten sam kadr startowy (pętla bez cięcia).
+
+**Iskry w rubinie** (199688ea)
+```
+Seamless looping macro shot. Locked-off camera, almost perfectly still, only a barely perceptible slow drift that returns to its start. A soft light slowly sweeps across the ruby: sparks of white and orange fire ignite on the facets, travel across the stone, flare softly and fade, and the polished gold double claw catches a moving glint. The ruby and the claw stay perfectly rigid, every facet keeps its exact geometry. The last frame matches the first frame exactly. Slow, calm, hypnotic. No cuts, no morphing, no new objects, no text.
+```
+
+**Światło na złocie** (4a3de009)
+```
+Seamless looping macro shot. Locked-off camera, perfectly still. A long soft warm-white highlight glides slowly along the mirror-polished gold band from left to right, the reflections on the metal shift and ripple gently, the amber bokeh in the background shimmers and breathes, and the faint red glow at the far end of the band pulses slowly. The gold band stays perfectly rigid. The last frame matches the first frame exactly. Slow, calm, luxurious. No cuts, no morphing, no new objects, no text.
+```
+
+**Migoczące pavé** (31678d35)
+```
+Seamless looping macro shot. Locked-off camera, perfectly still. As the light shifts very slightly, the tiny diamonds twinkle: small white star sparkles and rainbow flashes pop and fade one after another along the row, the soft bokeh at the edges glimmers, and the red glow behind breathes slowly. The diamonds and gold beads stay perfectly rigid. The last frame matches the first frame exactly. Slow, calm, delicate. No cuts, no morphing, no new objects, no text.
+```
