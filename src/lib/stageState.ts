@@ -1,7 +1,7 @@
 /**
- * The one piece of state shared between the DOM timeline and the WebGL ring.
- * Written by the flight section at priority 0, read by the ring at 10, every
- * frame. A plain mutable object on purpose: no React, no allocation.
+ * The flight's shared state: the timeline half of the tick writes it, the
+ * paint half reads it, every frame. A plain mutable object on purpose:
+ * no React, no allocation.
  */
 export const stageState = {
   /** Camera time, 0–4 (see lib/timeline.ts). */

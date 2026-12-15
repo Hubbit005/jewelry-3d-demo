@@ -2,9 +2,9 @@ import Lenis from 'lenis';
 
 /**
  * One rAF loop for the whole page. Lenis advances first, then subscribers
- * run in priority order: the DOM timeline (0) writes the shared stage state,
- * the WebGL ring (10) reads it and renders. Nothing goes through React state
- * while scrolling.
+ * run in priority order: the film (0), parallax (5), the configurator's
+ * WebGL ring (10), the nav (20). Nothing goes through React state while
+ * scrolling.
  */
 
 type Tick = (time: number) => void;
