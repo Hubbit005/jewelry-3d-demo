@@ -4,6 +4,6 @@ Limit projektu: **400 kredytów**. Każda generacja dopiero po zgodzie Huberta.
 
 | Data | Co | Model | Rozdzielczość | Koszt | Suma |
 |---|---|---|---|---:|---:|
-| — | (brak generacji) | — | — | 0 | 0 |
+| 15.12.2026 | Packshot pierścionka, 2 próby | GPT Image 2.6, low | 1k, 4:5 | 1,50 | 1,50 |
 
-Pozostało z limitu: **400**.
+Pozostało z limitu: **398,50**.
