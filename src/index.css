@@ -221,3 +221,9 @@ body {
 @media (prefers-reduced-motion: reduce) {
   [class*='animate-[name-in'] { animation: none !important; }
 }
+
+/* Held for two frames while the theme flips under the shader cover. */
+html.theme-snap,
+html.theme-snap * {
+  transition: none !important;
+}

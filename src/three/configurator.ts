@@ -1,4 +1,4 @@
-import {Color, Vector3} from 'three';
+import {Color, Matrix3, Vector3} from 'three';
 import {clamp, damp, lerp, smoothstep} from '../lib/math';
 import type {Quality} from '../lib/quality';
 import {createStage} from './Scene';
@@ -20,6 +20,27 @@ const VIEWS: Record<'ring' | 'inside', View> = {
 };
 
 export type Configurator = ReturnType<typeof createConfigurator>;
+
+// three.js's ACES Filmic fit (tonemapping_pars_fragment), run backwards, so the
+// background can be set to whatever the page ground is once tone-mapped.
+const ACES_IN = new Matrix3().set(0.59719, 0.35458, 0.04823, 0.076, 0.90834, 0.01566, 0.0284, 0.13383, 0.83777);
+const ACES_OUT = new Matrix3().set(1.60475, -0.53108, -0.07367, -0.10208, 1.10813, -0.00605, -0.00327, -0.07276, 1.07602);
+const ACES_IN_INV = ACES_IN.clone().invert();
+const ACES_OUT_INV = ACES_OUT.clone().invert();
+const rrtInverse = (y: number) => {
+  const A = 1 - 0.983729 * y;
+  const B = 0.0245786 - 0.432951 * y;
+  const C = -(0.000090537 + 0.238081 * y);
+  return A <= 1e-5 ? 1e3 : (-B + Math.sqrt(Math.max(0, B * B - 4 * A * C))) / (2 * A);
+};
+const tmp = new Vector3();
+/** Linear colour that ACES maps onto `display` (also linear) at `exposure`. */
+function untonemap(display: Color, exposure: number, out: Color) {
+  tmp.set(display.r, display.g, display.b).applyMatrix3(ACES_OUT_INV);
+  tmp.set(rrtInverse(tmp.x), rrtInverse(tmp.y), rrtInverse(tmp.z)).applyMatrix3(ACES_IN_INV);
+  const k = 0.6 / exposure;
+  return out.setRGB(Math.max(0, tmp.x * k), Math.max(0, tmp.y * k), Math.max(0, tmp.z * k));
+}
 
 export function createConfigurator(canvas: HTMLCanvasElement, quality: Quality, opts: {reduced: boolean; onReady?: () => void}) {
   const stage = createStage(canvas, quality);
@@ -51,7 +72,11 @@ export function createConfigurator(canvas: HTMLCanvasElement, quality: Quality, 
   // Background follows the theme.
   const bg = new Color('#0b0908');
   const bgTo = new Color('#0b0908');
-  scene.background = bg;
+  // With bloom, the composer tone-maps the background too: feed it the colour that comes out right.
+  const sceneBg = new Color();
+  scene.background = quality.bloom ? sceneBg : bg;
+  let exposure = stage.renderer.toneMappingExposure;
+  let exposureTo = exposure;
 
   const pos = new Vector3();
   const target = new Vector3();
@@ -118,6 +143,9 @@ export function createConfigurator(canvas: HTMLCanvasElement, quality: Quality, 
     }
     view = opts.reduced ? viewTo : damp(view, viewTo, 3.4, dt);
     bg.lerp(bgTo, 1 - Math.exp(-4 * dt));
+    exposure = damp(exposure, exposureTo, 4, dt);
+    stage.renderer.toneMappingExposure = exposure;
+    if (quality.bloom) untonemap(bg, exposure, sceneBg);
 
     const {width: W, height: H} = stage.size();
     if (!W || !H) return;
@@ -143,7 +171,7 @@ export function createConfigurator(canvas: HTMLCanvasElement, quality: Quality, 
     pivot.rotation.y = rotY;
     tilt.rotation.set(tiltX, 0, 0);
 
-    const key = [rotY, tiltX, view, bg.r, bg.g, W, H, shift].map((v) => v.toFixed(4)).join('|');
+    const key = [rotY, tiltX, view, bg.r, bg.g, exposure, W, H, shift].map((v) => v.toFixed(4)).join('|');
     if (key === lastKey && !moving && rendered > 2) return;
     lastKey = key;
     stage.render();
@@ -170,8 +198,11 @@ export function createConfigurator(canvas: HTMLCanvasElement, quality: Quality, 
     setOffset(px: number) {
       offsetX = px;
     },
+    /** The page ground behind the ring; a light ground also opens the exposure a little. */
     setBackground(hex: string) {
       bgTo.set(hex);
+      const light = bgTo.r * 0.3 + bgTo.g * 0.59 + bgTo.b * 0.11 > 0.5;
+      exposureTo = light ? 1.12 : 0.95;
     },
     /** Arrow-key nudge, for keyboard users. */
     nudge(dir: number) {

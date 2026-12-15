@@ -302,7 +302,7 @@ export function Flight({reduced, onProgress}: Props) {
 
   if (reduced) {
     return (
-      <section id="flight" aria-labelledby="flight-title" className="relative">
+      <section id="flight" data-theme="night" aria-labelledby="flight-title" className="relative bg-bg text-fg">
         <div className="relative h-svh overflow-hidden">
           <picture>
             <source media="(max-width: 767px)" srcSet={frameUrl('m', 0)} />
@@ -324,7 +324,7 @@ export function Flight({reduced, onProgress}: Props) {
   }
 
   return (
-    <section ref={root} id="flight" aria-labelledby="flight-title" className="relative h-[1000svh] max-md:h-[900svh]">
+    <section ref={root} id="flight" data-theme="night" aria-labelledby="flight-title" className="relative h-[1000svh] text-fg max-md:h-[900svh]">
       <div className="sticky top-0 h-svh overflow-hidden bg-ink">
         <canvas ref={canvasRef} aria-hidden className="absolute inset-0 h-full w-full" />
         <h2 id="flight-title" className="sr-only">
