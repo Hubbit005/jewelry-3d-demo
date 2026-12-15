@@ -212,3 +212,12 @@ body {
   0% { transform: translate3d(0, -100%, 0); }
   100% { transform: translate3d(0, 200%, 0); }
 }
+
+/* ---- Configurator: the stone's name swaps in ------------------------------ */
+@keyframes name-in {
+  from { opacity: 0; transform: translate3d(0, 0.18em, 0); filter: blur(10px); }
+  to { opacity: 1; transform: none; filter: blur(0); }
+}
+@media (prefers-reduced-motion: reduce) {
+  [class*='animate-[name-in'] { animation: none !important; }
+}

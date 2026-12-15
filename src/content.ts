@@ -119,3 +119,16 @@ export const craft = {
     ],
   },
 };
+
+export const configure = {
+  eyebrow: 'Configure',
+  title: ['Make it', 'yours.'] as const,
+  lede: 'Choose the stone and the gold. The ring changes as you choose; drag it to turn it.',
+  piece: 'Ember Solitaire',
+  /** Fictional prices in euros, by stone. Two-tone adds a little for the second alloy. */
+  prices: {ruby: 6400, sapphire: 5900, emerald: 6100, padparadscha: 7200, champagne: 8400, diamond: 11800},
+  twoTone: 300,
+  engravingDefault: 'N° 001  ·  after dark',
+  engravingMax: 18,
+  cta: 'Add to bag',
+};

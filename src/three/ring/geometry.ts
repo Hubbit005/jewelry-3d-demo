@@ -46,11 +46,13 @@ export type Ring = {
   materials: RingMaterials;
   /** Points of interest in scene units, for the camera path. */
   anchors: {centre: Vector3; stone: Vector3; claw: Vector3; engraving: Vector3};
+  /** Redraws the words inside the band. */
+  setEngraving: (text: string) => void;
   dispose: () => void;
 };
 
 export function buildRing(q: RingQuality): Ring {
-  const engraving = engravingTexture();
+  const {tex: engraving, setText: setEngraving} = engravingTexture();
   const gem = brilliantGeometry({rx: STONE_RX, rz: STONE_RZ});
   const materials = createMaterials({
     gem: gem.geometry,
@@ -204,6 +206,7 @@ export function buildRing(q: RingQuality): Ring {
     group,
     materials,
     anchors,
+    setEngraving,
     dispose: () => {
       geometries.forEach((g) => g.dispose());
       Object.values(materials).forEach((mat) => mat.dispose());
@@ -228,6 +231,7 @@ function engravingTexture() {
   const pxPerMmU = w / (2 * Math.PI * (R_IN - 0.05));
   const pxPerMmV = h / 1.9;
   const font = `italic 300 ${Math.round(pxPerMmV * 0.95)}px 'Cormorant Garamond', Garamond, serif`;
+  let text = 'N° 001  ·  after dark';
   const draw = () => {
     ctx.fillStyle = '#ffffff';
     ctx.fillRect(0, 0, w, h);
@@ -238,7 +242,7 @@ function engravingTexture() {
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     ctx.font = font;
-    ctx.fillText('N° 001  ·  after dark', 0, 2);
+    ctx.fillText(text, 0, 2);
     ctx.restore();
   };
   draw();
@@ -250,5 +254,10 @@ function engravingTexture() {
     draw();
     tex.needsUpdate = true;
   });
-  return tex;
+  const setText = (next: string) => {
+    text = next;
+    draw();
+    tex.needsUpdate = true;
+  };
+  return {tex, setText};
 }

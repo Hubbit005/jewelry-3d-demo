@@ -1,4 +1,5 @@
 import {useEffect} from 'react';
+import {Configurator} from './components/Configurator';
 import {Craft} from './components/Craft';
 import {Flight} from './components/Flight';
 import {useReducedMotion} from './hooks/useReducedMotion';
@@ -13,9 +14,10 @@ export default function App() {
       <main id="top" className="relative">
         <Flight reduced={reduced} />
         <Craft reduced={reduced} />
+        <Configurator reduced={reduced} />
         <section aria-label="Coming next" className="relative z-10 grid min-h-svh place-items-center bg-bg-2 px-6 text-center">
           <p className="display text-[clamp(40px,6vw,96px)] text-fg">
-            <em>Configurator</em>, collection.
+            <em>Collection</em>, footer.
           </p>
         </section>
       </main>
