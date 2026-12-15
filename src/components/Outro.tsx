@@ -19,7 +19,7 @@ export function Outro({ref, still}: {ref?: Ref<HTMLDivElement>; still?: boolean}
           <span data-line className="block text-fg" style={{transform: hidden}}>
             {outro.lines[0]}
           </span>
-        </span>
+        </span>{' '}
         <span className="block overflow-hidden pb-[0.12em]">
           <span data-line className="block text-accent-soft" style={{transform: hidden}}>
             <em>{outro.lines[1]}</em>

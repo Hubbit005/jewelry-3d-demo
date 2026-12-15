@@ -23,8 +23,8 @@ export function Footer() {
           <p data-reveal className="label text-accent-soft">
             {v.eyebrow}
           </p>
-          <h2 data-reveal style={{'--d': '80ms'} as React.CSSProperties} className="display mt-6 text-[clamp(52px,7vw,128px)]">
-            {v.title[0]}
+          <h2 data-reveal style={{'--d': '80ms'} as React.CSSProperties} className="display mt-6 text-[clamp(48px,6vw,110px)]">
+            {v.title[0]}{' '}
             <em className="block pl-[0.6em] text-accent-soft max-md:pl-[0.3em]">{v.title[1]}</em>
           </h2>
           <p data-reveal style={{'--d': '160ms'} as React.CSSProperties} className="mt-8 max-w-[40ch] text-[16px] leading-[1.65] text-muted">

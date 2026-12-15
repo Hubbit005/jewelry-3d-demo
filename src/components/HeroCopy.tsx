@@ -20,8 +20,8 @@ export function HeroCopy({ref}: {ref?: Ref<HTMLDivElement>}) {
           data-out
           className="absolute top-[22svh] left-[6vw] block text-[clamp(64px,11.5vw,210px)] max-md:top-[19svh] max-md:text-[19vw]"
         >
-          {first}
-          <span className="block pl-[0.9em] max-md:pl-[0.6em]">{second}</span>
+          {first}{' '}
+          <span className="block pl-[0.9em] max-md:pl-[0.6em]">{second}</span>{' '}
         </span>
         <span
           data-out

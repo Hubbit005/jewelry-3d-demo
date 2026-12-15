@@ -24,7 +24,7 @@ export function Craft({reduced}: {reduced: boolean}) {
           {craft.eyebrow}
         </p>
         <h2 id="craft-title" data-reveal style={{'--d': '80ms'} as React.CSSProperties} className="display col-span-12 mt-6 text-[clamp(56px,10vw,180px)] md:col-span-8">
-          {t1}
+          {t1}{' '}
           <em className="block pl-[0.8em] text-accent-soft max-md:pl-[0.4em]">{t2}</em>
         </h2>
         <p
@@ -66,7 +66,7 @@ export function Craft({reduced}: {reduced: boolean}) {
                   {s.eyebrow}
                 </p>
                 <h3 data-reveal style={{'--d': '80ms'} as React.CSSProperties} className="display mt-6 text-[clamp(44px,5.6vw,96px)]">
-                  {s.title[0]}
+                  {s.title[0]}{' '}
                   <em className="block text-accent-soft">{s.title[1]}</em>
                 </h3>
                 <p data-reveal style={{'--d': '160ms'} as React.CSSProperties} className="mt-7 max-w-[38ch] text-[16px] leading-[1.65] text-muted">
@@ -99,7 +99,7 @@ export function Craft({reduced}: {reduced: boolean}) {
             {craft.flame.eyebrow}
           </p>
           <p data-reveal style={{'--d': '100ms'} as React.CSSProperties} className="display mt-5 text-[clamp(52px,8.4vw,156px)]">
-            {craft.flame.lines[0]}
+            {craft.flame.lines[0]}{' '}
             <em className="block pl-[1.1em] text-accent-soft max-md:pl-[0.5em]">{craft.flame.lines[1]}</em>
           </p>
         </figcaption>

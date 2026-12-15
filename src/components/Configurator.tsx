@@ -63,7 +63,7 @@ export function Configurator({reduced}: {reduced: boolean}) {
         const c = canvas.getBoundingClientRect();
         const p = panel.getBoundingClientRect();
         // A little right of the free space's middle, so the stone clears the title.
-        stage.setOffset(wide ? c.width / 2 - (p.left - c.left) * 0.64 : 0);
+        stage.setOffset(wide ? c.width / 2 - (p.left - c.left) * 0.66 : 0);
       };
       ro = new ResizeObserver(place);
       ro.observe(el);
@@ -128,7 +128,7 @@ export function Configurator({reduced}: {reduced: boolean}) {
     >
       <header className={`relative z-10 px-[6vw] transition-opacity duration-500 ${inside ? 'xl:opacity-15' : ''} pt-[clamp(88px,13svh,128px)] xl:pointer-events-none xl:absolute xl:top-[clamp(72px,12svh,128px)] xl:left-[6vw] xl:p-0`}>
         <p className="label text-accent-soft">{configure.eyebrow}</p>
-        <h2 id="configure-title" className="display mt-5 text-[clamp(48px,6.4vw,120px)]">
+        <h2 id="configure-title" className="display mt-5 text-[clamp(48px,5.6vw,112px)]">
           {t1} <em className="text-accent-soft">{t2}</em>
         </h2>
         <p className="mt-5 max-w-[34ch] text-[15px] leading-[1.6] text-muted max-xl:hidden">{configure.lede}</p>

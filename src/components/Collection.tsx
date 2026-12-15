@@ -86,7 +86,7 @@ export function Collection() {
             {collection.eyebrow}
           </p>
           <h2 id="collection-title" data-reveal style={{'--d': '80ms'} as React.CSSProperties} className="display col-span-12 mt-6 text-[clamp(56px,9vw,168px)] md:col-span-8">
-            {t1}
+            {t1}{' '}
             <em className="block pl-[0.8em] text-accent-soft max-md:pl-[0.4em]">{t2}</em>
           </h2>
           <p data-reveal style={{'--d': '160ms'} as React.CSSProperties} className="col-span-12 mt-10 max-w-[42ch] self-end text-[16px] leading-[1.65] text-muted md:col-span-4 md:mt-0 md:pb-4">

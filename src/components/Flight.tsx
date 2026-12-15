@@ -327,9 +327,6 @@ export function Flight({reduced, onProgress}: Props) {
     <section ref={root} id="flight" data-theme="night" aria-labelledby="flight-title" className="relative h-[1000svh] text-fg max-md:h-[900svh]">
       <div className="sticky top-0 h-svh overflow-hidden bg-ink">
         <canvas ref={canvasRef} aria-hidden className="absolute inset-0 h-full w-full" />
-        <h2 id="flight-title" className="sr-only">
-          The Ember Solitaire in detail
-        </h2>
         {/* A floor of shadow so the type reads over any frame. */}
         <div
           aria-hidden
@@ -337,6 +334,9 @@ export function Flight({reduced, onProgress}: Props) {
         />
         <div ref={dimRef} aria-hidden style={{opacity: 0}} className="pointer-events-none absolute inset-0 z-[2] bg-ink" />
         <HeroCopy ref={heroRef} />
+        <h2 id="flight-title" className="sr-only">
+          The Ember Solitaire in detail
+        </h2>
         <Outro ref={outroRef} />
         {details.map((d, i) => (
           <DetailCard

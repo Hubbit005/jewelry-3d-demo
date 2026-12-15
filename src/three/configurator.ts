@@ -164,7 +164,9 @@ export function createConfigurator(canvas: HTMLCanvasElement, quality: Quality, 
     camera.lookAt(target);
     camera.fov = lerp(VIEWS.ring.fov, VIEWS.inside.fov, k);
     const shift = offsetX;
-    if (Math.abs(shift) > 0.5) camera.setViewOffset(W, H, shift, 0, W, H);
+    // Beside the panel the ring also sits a little low, clear of the title.
+    const drop = shift > 0.5 ? -0.035 * H * (1 - k) : 0;
+    if (Math.abs(shift) > 0.5) camera.setViewOffset(W, H, shift, drop, W, H);
     else if (camera.view?.enabled) camera.clearViewOffset();
     camera.updateProjectionMatrix();
 
