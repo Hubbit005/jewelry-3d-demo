@@ -22,3 +22,13 @@ Wzorzec: `source/higgsfield/ring-packshot-final_gpt-image-2-6_xhigh-2k.png` (job
 | K2v2 B | zgodna | drobne: pavé nieco dłuższe |
 | K3 B | niezgodna (1, 2, 4, 5) | górna szyna ramienia przechodzi wprost w podwójną łapkę; rubin cofnięty za łapkę; diamenty pavé ok. 2× większe |
 | K4 A | częściowo (5) | pavé z większych kamieni (ok. 6 zamiast ok. 12) |
+
+## Edycje z packshotem (16.12.2026)
+
+| Klatka | 1 | 2 | 3 | 4 | 5 | 6 | 7 | Uwagi |
+|---|---|---|---|---|---|---|---|---|
+| K1v2 A / B | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | Budowa zgodna, ale kamera nie zmieniła kąta (widok z przodu zamiast z góry): do poprawki |
+| K2v3 A | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | Wybrana |
+| K2v3 B | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | Pierścionek mniejszy w kadrze |
+| K3v2 A | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | Wybrana: szyna pavé dochodzi do relingu obok łapki |
+| K3v2 B | ✓ | ✓ | ✓ | ✓ | ~ | ✓ | ✓ | Brylanty ok. 1,5× większe niż na packshocie |
