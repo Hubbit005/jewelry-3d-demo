@@ -4,7 +4,7 @@
  * no React, no allocation.
  */
 export const stageState = {
-  /** Camera time, 0–4 (see lib/timeline.ts). */
+  /** Film time, 0–1 across the shot (see lib/timeline.ts). */
   t: 0,
   /** Scroll progress through the flight. */
   u: 0,

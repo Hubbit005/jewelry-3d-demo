@@ -3,24 +3,34 @@ import {clamp, easeOutCubic, range} from './math';
 
 /**
  * The pinned flight around the ring. `u` is scroll progress through the
- * section, `t` is film time in shots: 0 wide, 1 stone from above, 2 setting
- * in profile, 3 pavé, 4 wide with the ring turned (lib/frames.ts).
+ * section, `t` is film time, 0–1 across the one continuous shot: the ring
+ * levitating over the table and turning on a fixed vertical axis
+ * (lib/frames.ts). Scrolling turns the ring both ways.
  */
+
+/**
+ * Film time of the three stops: the angles where the ruby, the claws and
+ * the pavé read best, picked off the 4K film's contact sheet.
+ */
+export const STOPS = [0.2, 0.45, 0.75] as const;
+/** How far the turn still advances while a card is open: it slows, it does not freeze. */
+const DWELL = 0.05;
+
 export const BEATS: Beat[] = [
   [0, 0],
   [0.06, 0], // hero holds while its type blurs away
-  [0.2, 1], // over the head, down onto the stone
-  [0.36, 1], // stop 1: stone
-  [0.48, 2], // down to the profile
-  [0.62, 2], // stop 2: setting
-  [0.74, 3], // along the shoulder
-  [0.88, 3], // stop 3: pavé
-  [0.95, 4], // fast pull back to the wide shot
-  [1, 4],
+  [0.21, STOPS[0] - DWELL / 2], // turn towards the ruby
+  [0.36, STOPS[0] + DWELL / 2], // stop 1: ruby
+  [0.49, STOPS[1] - DWELL / 2],
+  [0.62, STOPS[1] + DWELL / 2], // stop 2: claws
+  [0.75, STOPS[2] - DWELL / 2],
+  [0.88, STOPS[2] + DWELL / 2], // stop 3: pavé
+  [0.95, 1], // the rest of the turn under the closing line
+  [1, 1],
 ];
 
 export const REMAP = createRemap(BEATS);
-export const T_END = 4;
+export const T_END = 1;
 
 export type CardWindow = {inA: number; inB: number; outA: number; outB: number; side: 'left' | 'right'};
 
