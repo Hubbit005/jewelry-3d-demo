@@ -32,3 +32,7 @@ Wzorzec: `source/higgsfield/ring-packshot-final_gpt-image-2-6_xhigh-2k.png` (job
 | K2v3 B | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | Pierścionek mniejszy w kadrze |
 | K3v2 A | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | Wybrana: szyna pavé dochodzi do relingu obok łapki |
 | K3v2 B | ✓ | ✓ | ✓ | ✓ | ~ | ✓ | ✓ | Brylanty ok. 1,5× większe niż na packshocie |
+| K1v3 A | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | Kamera ok. 25° |
+| K1v3 B | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | Wybrana: kamera ok. 30°, wyraźnie wyżej niż K2 |
+| K4v2 A | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | Wybrana: pierścionek na środku kadru |
+| K4v2 B | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | Pierścionek przesunięty w lewo |

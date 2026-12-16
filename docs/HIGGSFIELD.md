@@ -31,8 +31,11 @@ Limit etapu: **350 kredytów** (na koncie 360, plan Plus do 18.12.2026; generacj
 | 16.12.2026 | Druga próba: ujęcie 3, prompt bez „dziurek” w obrączce (wysłana przed wstrzymaniem filmu przez Huberta) | Kling 4.0 | 720p, 16:9 | 12,50 | 44,50 |
 | 16.12.2026 | Edycje K1, K2, K3 z packshotem jako wzorem budowy, po 2 warianty (po „tak” Huberta) | GPT Image 2.6, xhigh | 2k, 16:9 | 21,00 | 65,50 |
 
-Limit filmu podniesiony przez Huberta do **200 kr.**; finał w 4K (zapas na klatki 2560 px).
+| 16.12.2026 | Nowe K1 i K4 z packshotem jako wzorem, po 2 warianty (po „tak” Huberta) | GPT Image 2.6, xhigh | 2k, 16:9 | 14,00 | 79,50 |
+| 16.12.2026 | Próby 4 ujęć z nowych klatek, 5 s każde | Kling 4.0 | 720p, 16:9 | 50,00 | 129,50 |
 
-Pozostało z limitu etapu: **284,50**. Z limitu filmu (200): **134,50**.
+Limit filmu: najpierw 200 kr., potem podniesiony przez Huberta do **310 kr.** Finał w 4K (zapas na klatki 2560 px), wszystkie 4 ujęcia od nowa, bez łączenia ze starymi ujęciami.
+
+Pozostało z limitu etapu (350): **220,50**. Z limitu filmu (310): **180,50**, czyli dokładnie 4 ujęcia 4K po 45 kr. plus 0,50 zapasu.
 
 Wstrzymane 16.12.2026 przez Huberta: klatki kluczowe pokazują różne pierścionki (K1 i K3 niezgodne z packshotem). Bez 4K do czasu zgodnych klatek; lista kontrolna w `docs/PIERSCIONEK-WZORZEC.md`.
