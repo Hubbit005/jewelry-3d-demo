@@ -170,3 +170,35 @@ One continuous, slow, perfectly smooth cinematic macro camera move on a motion-c
 ```
 One continuous, slow, perfectly smooth cinematic camera move on a motion-control rig. Start: an extreme macro of the pavé diamonds on the ring's shoulder, the ruby a soft red glow above. The camera pulls back and rises in a single steady move, the focus widening, revealing the whole ruby ring standing upright on the black obsidian surface, while the ring slowly turns on the spot by about 60 degrees, as if on a hidden turntable. It ends on a wide night shot: the ring small in the centre of the frame in three-quarter view, the warm beam of light from the upper left, the red caustic glow on the black surface, the soft amber bokeh behind. The ring keeps exactly the same rigid shape throughout: same oval ruby, same four double gold claws, same pavé shoulders, same band. Red fire shifts inside the ruby as it turns, highlights travel across the gold. Constant speed, no cuts, no zoom pumping, no shaking, no morphing, no new objects, no text.
 ```
+
+---
+
+# Etap 2: Poprawki 1 (16.12.2026)
+
+Powód: stara K2 A (c8569731) pokazuje obrączkę jak łuk wchodzący w blat; ujęcia 2 i 3 dziedziczą ten błąd (klatki 135–280), a w klatkach 280–320 obrączka obraca się pod nieruchomym kamieniem.
+
+## 11. Nowa klatka kluczowa K2v2, widok z przodu, nisko
+
+- Pliki: `film-k2v2-setting-front-low-{a,b}_gpt-image-2-6_xhigh-2k.webp`
+- Model: GPT Image 2.6, xhigh, 2k, 16:9, 2 warianty. Referencje: packshot (a76b913c), K0 A (432926c5), K1 A (4c1671ba).
+- Wybrany: **B** (50a866b9): cała obrączka nad blatem z punktem styku i odbiciem, więcej miejsca nad kamieniem niż w A (7299e770).
+
+```
+Cinematic night still, 16:9, a later shot of the same jewellery film as the second and third reference images: the same ring, the same polished black obsidian surface, the same warm-black background with soft amber bokeh, the same single warm-white beam of light from the upper left. The ring is exactly the ring from the references: an oval brilliant-cut ruby, deep pigeon-blood red, held by four double claws in polished 18k yellow gold, slim cathedral shoulders with a single row of tiny round white diamonds, a fine plain round band; the stone sits level, table facing straight up. Close macro of the setting, seen from the front, exactly like the third reference but with the camera lowered to about 8 degrees above the surface and moved closer. The ring stands upright on its band and does not move: the complete round band is visible from top to bottom, a full unbroken gold circle, and its lowest point rests on the surface with a single small contact point. The whole band stays above the surface, nothing sinks into it. Directly beneath, the polished black surface shows a clean mirror reflection of the band and the ruby. The ruby and its four double claws sit at the top centre of the frame, the open gold gallery under the stone and the cathedral shoulders with pave clearly visible, the ring filling about two thirds of the frame height. The ruby glows deep red with the light passing through it and casts a soft red caustic glow onto the surface inside the band. Low-key, rich contrast, fine film grain, 100mm macro lens look, photoreal. No text, no logo, no hands, no other objects.
+```
+
+## 12. Próba 720p, ujęcie 2 (K1 A → K2v2 B), job 660c2ed3
+
+- Model: Kling 4.0, image-to-video, 720p, 5 s, 16:9.
+
+```
+One continuous, slow, perfectly smooth cinematic camera move on a motion-control rig. The ruby ring stands completely still, upright on its band on the polished black obsidian surface; only the camera moves. Start: close and slightly above the ring, looking at the crown of the oval ruby in its four double gold claws. The camera descends in a single steady arc and pulls back a little, ending low, about 8 degrees above the surface, on a front view of the setting with the whole ring in frame. The ruby, claws, shoulders and band are one rigid solid object: the band never slides, bends or rotates relative to the stone. The complete round band stays a full unbroken gold circle at all times, its lowest point resting on the surface, always above the surface, never sinking into it, with a clean mirror reflection beneath. Red fire shifts inside the ruby as the angle changes, highlights travel slowly across the gold, the red caustic glow on the surface breathes softly. Constant speed, no cuts, no zoom pumping, no shaking, no morphing, no new objects, no text.
+```
+
+## 13. Próba 720p, ujęcie 3 (K2v2 B → K3 B), job 617108ff
+
+- Model: Kling 4.0, image-to-video, 720p, 5 s, 16:9.
+
+```
+One continuous, slow, perfectly smooth cinematic macro camera move on a motion-control rig. The ruby ring stands completely still, upright on its band on the polished black obsidian surface; only the camera moves. Start: a low front view of the whole ring, the full round band resting on the surface with its mirror reflection. The camera glides in toward the left shoulder and rises slightly, rotating gently so the shoulder runs diagonally up through the frame, ending in an extreme macro of the row of tiny pave diamonds leading up to the ruby, which melts into a soft out-of-focus red glow above. The ruby, claws, shoulders and band are one rigid solid object: the band never slides, bends or rotates relative to the stone, and while the surface is in frame the band stays above it with its reflection, never sinking into it. The focus pulls smoothly from the ruby to the diamonds; tiny white and rainbow sparkles flicker on the diamonds, a long warm highlight travels along the polished gold. Constant speed, no cuts, no zoom pumping, no shaking, no morphing, no new objects, no text.
+```

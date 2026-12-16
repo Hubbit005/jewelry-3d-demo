@@ -16,3 +16,17 @@ Limit projektu: **400 kredytów**. Do 15.12.2026 każda generacja po zgodzie Hub
 | 15.12.2026 | Film finalny: 4 ujęcia × 5 s (po „tak” Huberta) | Kling 4.0 | 4K, 16:9 | 180,00 | 387,50 |
 
 Pozostało z limitu: **12,50** (rezerwa planu 7,50 + 5,00 poza planem).
+
+Etap 1 (limit 400 kr.) zamknięty 16.12.2026. Wydane: 387,50.
+
+## Etap 2: Poprawki 1 (od 16.12.2026)
+
+Limit etapu: **350 kredytów** (na koncie 360, plan Plus do 18.12.2026; generacje do 17.12). Przed każdą generacją albo paczką pytanie do Huberta. Film (pkt 1, wariant A): zatwierdzony budżet 122 kr., twardy limit 150 kr.; próby 720p bez dodatkowego pytania, finał 4K po „tak” Huberta, przy błędach jedna druga próba przed wariantem B.
+
+| Data | Co | Model | Rozdzielczość | Koszt | Suma |
+|---|---|---|---|---:|---:|
+| 16.12.2026 | Nowa klatka kluczowa K2 (widok z przodu, nisko), 2 warianty | GPT Image 2.6, xhigh | 2k, 16:9 | 7,00 | 7,00 |
+| 16.12.2026 | Próba: ujęcie 2 (K1 A → K2v2 B), 5 s | Kling 4.0 | 720p, 16:9 | 12,50 | 19,50 |
+| 16.12.2026 | Próba: ujęcie 3 (K2v2 B → K3 B), 5 s | Kling 4.0 | 720p, 16:9 | 12,50 | 32,00 |
+
+Pozostało z limitu etapu: **318,00**. Z budżetu filmu (122): **90,00**.
