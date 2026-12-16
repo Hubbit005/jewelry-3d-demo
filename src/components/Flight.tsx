@@ -1,6 +1,6 @@
 import {useEffect, useRef} from 'react';
 import {details} from '../content';
-import {FRAME_COUNT, SHOT, focalAt, frameUrl, loadFrames, type FrameSet} from '../lib/frames';
+import {FRAME_COUNT, SHOT, focalAt, frameUrl, loadFrames, pickFrameSet, type FrameSet} from '../lib/frames';
 import {clamp, pinProgress, range} from '../lib/math';
 import {onFrame} from '../lib/scroll';
 import {stageState} from '../lib/stageState';
@@ -62,7 +62,7 @@ export function Flight({reduced, onProgress}: Props) {
     let set: FrameSet | null = null;
     let cancel = () => {};
     const pickSet = () => {
-      const next: FrameSet = window.innerWidth < 768 ? 'm' : 'd';
+      const next = pickFrameSet();
       if (next === set) return;
       cancel();
       set = next;
@@ -109,11 +109,17 @@ export function Flight({reduced, onProgress}: Props) {
     const ro = new ResizeObserver(resize);
     ro.observe(canvas);
 
-    /** Cover-fit a frame into a rect, cropping around the jewel rather than the centre. */
+    /**
+     * Cover-fit a frame into a rect, cropping around the jewel rather than the
+     * centre. The push-in never enlarges the frame past one frame pixel per
+     * device pixel: where cover-fit already needs every pixel, it stays put.
+     */
     const draw = (img: HTMLImageElement, rx: number, ry: number, rw: number, rh: number, fx: number, fy: number, zoom: number) => {
       const iw = img.naturalWidth;
       const ih = img.naturalHeight;
-      const s = Math.max(rw / iw, rh / ih) * zoom;
+      const cover = Math.max(rw / iw, rh / ih);
+      const dpr = canvas.width / Math.max(1, W);
+      const s = cover * Math.max(1, Math.min(zoom, 1 / (cover * dpr)));
       const vw = rw / s;
       const vh = rh / s;
       const sx = clamp(fx * iw - vw / 2, 0, iw - vw);
@@ -121,8 +127,6 @@ export function Flight({reduced, onProgress}: Props) {
       ctx.drawImage(img, sx, sy, vw, vh, rx, ry, rw, rh);
     };
     let lastKey = '';
-    let lastPlayhead = 0;
-    let velocity = 0;
     let isReady = false;
 
     let playhead = 0;
@@ -164,10 +168,6 @@ export function Flight({reduced, onProgress}: Props) {
       stageState.t = clamp(playhead, 0, T_END);
       stageState.u = u;
       const onScreen = rect.bottom > 0 && rect.top < window.innerHeight;
-      // Playhead speed in shots per second, smoothed, for the motion trail.
-      const v = Math.abs(playhead - lastPlayhead) / Math.max(dt, 1e-3);
-      lastPlayhead = playhead;
-      velocity += (v - velocity) * Math.min(1, dt * 10);
 
       // Cards
       let active = -1;
@@ -271,12 +271,7 @@ export function Flight({reduced, onProgress}: Props) {
       // Portrait frames are already centred on the jewel.
       const focusX = set === 'm' ? 0.5 : fx;
 
-      // At speed the previous frame lingers, a cheap motion trail.
-      const persist = active < 0 ? clamp((velocity - 0.7) * 0.28, 0, 0.5) : 0;
-      ctx.globalAlpha = 1 - persist;
       draw(img, rx, ry, rw, rh, focusX, fy, zoom);
-      ctx.globalAlpha = 1;
-      if (persist > 0.01) dirty = true;
 
       // Ready once the exact frame is on screen and a first handful has arrived.
       if (!isReady && img === frames[frameIndex] && (loaded >= Math.min(READY_AT, 6) || devFrame >= 0)) {
@@ -306,6 +301,7 @@ export function Flight({reduced, onProgress}: Props) {
         <div className="relative h-svh overflow-hidden">
           <picture>
             <source media="(max-width: 767px)" srcSet={frameUrl('m', 0)} />
+            <source media="(min-width: 1600px), (min-resolution: 1.26dppx)" srcSet={frameUrl('x', 0)} />
             <img src={frameUrl('d', 0)} alt="" className="absolute inset-0 h-full w-full object-cover" />
           </picture>
           <HeroCopy />

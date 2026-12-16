@@ -8,14 +8,26 @@ import {clamp, lerp} from './math';
  *
  * Source: four 4K shots chained through the keyframes (wide → stone from
  * above → setting in profile → pavé → wide, turned), 24 fps, cut by
- * scripts/frames.py. `d` is the landscape cut, `m` the portrait cut for phones.
+ * scripts/frames.py. `d` is the landscape cut at 1920×1080, `x` the same at
+ * 2560×1440 for large or dense screens, `m` the portrait cut for phones.
  */
 
 export const FRAME_COUNT = 481;
 /** Frames per shot: camera time t (0–4) maps to frame t × SHOT. */
 export const SHOT = (FRAME_COUNT - 1) / 4;
 
-export type FrameSet = 'd' | 'm';
+export type FrameSet = 'd' | 'x' | 'm';
+
+/** Native width of each set, so the page never enlarges a frame past it. */
+export const SET_WIDTH: Record<FrameSet, number> = {d: 1920, x: 2560, m: 720};
+
+/** Phones get the portrait cut; screens past 2000 device px or DPR 1.25 the large set. */
+export function pickFrameSet(): FrameSet {
+  const w = window.innerWidth;
+  const dpr = window.devicePixelRatio || 1;
+  if (w < 768) return 'm';
+  return w * dpr >= 2000 || dpr > 1.25 ? 'x' : 'd';
+}
 
 export const frameUrl = (set: FrameSet, i: number) =>
   `${import.meta.env.BASE_URL}frames/${set}/c${String(i + 1).padStart(3, '0')}.webp`;
@@ -43,16 +55,28 @@ function loadOrder(count: number, priority: number[]): number[] {
   return order;
 }
 
+/**
+ * Resolves once the frame has loaded and, where the browser allows, decoded.
+ * decode() can stay pending for large images under memory pressure, which
+ * used to stall a loader worker for good; it gets 1.5 s, then the frame is
+ * used as it is (it decodes on first paint instead).
+ */
 function loadOne(src: string): Promise<HTMLImageElement> {
   return new Promise((resolve, reject) => {
     const img = new Image();
     img.decoding = 'async';
     img.onerror = () => reject(new Error(`Failed to load ${src}`));
+    img.onload = () => {
+      let done = false;
+      const finish = () => {
+        if (done) return;
+        done = true;
+        resolve(img);
+      };
+      img.decode().then(finish, finish);
+      window.setTimeout(finish, 1500);
+    };
     img.src = src;
-    img.decode().then(
-      () => resolve(img),
-      () => (img.complete && img.naturalWidth ? resolve(img) : (img.onload = () => resolve(img))),
-    );
   });
 }
 

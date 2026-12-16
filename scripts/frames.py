@@ -1,29 +1,34 @@
 #!/usr/bin/env python3
 """
-Cut the film into the two frame sets the page scrubs through.
+Cut the film into the frame sets the page scrubs through.
 
     python3 scripts/frames.py OUT_DIR shot1.mp4 [shot2.mp4 ...]
 
 Shots are chained: each one starts on the keyframe the previous one ended on,
 so the first frame of every shot after the first is dropped. Writes
-  OUT_DIR/d/cNNN.webp   landscape cut for desktop
+  OUT_DIR/d/cNNN.webp   landscape 1920×1080 for desktop screens
+  OUT_DIR/x/cNNN.webp   landscape 2560×1440 for screens ≥ 2000 device px or DPR > 1.25
   OUT_DIR/m/cNNN.webp   portrait 9:16 cut for phones, centred on the jewel
   OUT_DIR/focal.gen.ts  where the jewel sits in the landscape frame, for the page
+The 4K shots are 3828×2164; the landscape sets are cropped to exactly 16:9
+first, so a frame maps 1:1 onto a 1920×1080 screen. Quality was picked on
+100 % crops of the pavé and the stone: below q78 the diamond facets smear.
 The focal track is set by hand (FOCAL_KEYS, read off contact sheets of the
 four shots) and eased between keys, so the portrait crop glides rather than
 twitches. Colour tracking was tried and followed the red glow on the table.
 """
 import subprocess
 import sys
+from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 
 from PIL import Image
 
-D_W, D_Q = 1440, 60
+LANDSCAPE = {'d': (1920, 80), 'x': (2560, 78)}
 M_W, M_H, M_Q = 720, 1280, 58
 
 # (frame in the chained film, x, y): what the camera is looking at, 0–1.
-# Shots are 120 frames: K0 wide 0, K1 stone 120, K2 profile 240, K3 pavé 360, K4 wide 480.
+# Shots are 120 frames: K0 wide 0, K1 stone 120, K2 setting 240, K3 pavé 360, K4 wide 480.
 FOCAL_KEYS = [
     (0, 0.50, 0.50), (60, 0.50, 0.48), (120, 0.50, 0.43),
     (150, 0.50, 0.42), (180, 0.50, 0.45), (210, 0.49, 0.50), (240, 0.50, 0.52),
@@ -48,7 +53,7 @@ def frames(path):
         buf = p.stdout.read(size)
         if len(buf) < size:
             break
-        yield Image.frombuffer('RGB', (w, h), buf, 'raw', 'RGB', 0, 1)
+        yield w, h, buf
     p.wait()
 
 
@@ -62,31 +67,49 @@ def focal(n):
     return FOCAL_KEYS[-1][1:]
 
 
+def write(job):
+    out, n, w, h, buf, fx, sets = job
+    img = Image.frombuffer('RGB', (w, h), buf, 'raw', 'RGB', 0, 1)
+    ch = round(w * 9 / 16)
+    top = (h - ch) // 2
+    land = img.crop((0, top, w, top + ch))
+    for s, (lw, q) in LANDSCAPE.items():
+        if s in sets:
+            land.resize((lw, lw * 9 // 16), Image.LANCZOS).save(out / s / f'c{n:03d}.webp', 'WEBP', quality=q, method=6)
+    if 'm' in sets:
+        cw = round(h * M_W / M_H)
+        cx = round(min(max(fx * w - cw / 2, 0), w - cw))
+        img.crop((cx, 0, cx + cw, h)).resize((M_W, M_H), Image.LANCZOS).save(
+            out / 'm' / f'c{n:03d}.webp', 'WEBP', quality=M_Q, method=6)
+    return n
+
+
 def main():
     out = Path(sys.argv[1])
     shots = [Path(p) for p in sys.argv[2:]]
-    (out / 'd').mkdir(parents=True, exist_ok=True)
-    (out / 'm').mkdir(parents=True, exist_ok=True)
+    sets = ['d', 'x', 'm']
+    for s in sets:
+        (out / s).mkdir(parents=True, exist_ok=True)
 
-    # One pass: both cuts from each decoded 4K frame.
     n = 0
     xs, ys = [], []
-    for s, shot in enumerate(shots):
-        for i, img in enumerate(frames(shot)):
-            if s > 0 and i == 0:
-                continue
-            fx, fy = focal(n)
-            xs.append(fx)
-            ys.append(fy)
-            n += 1
-            w, h = img.size
-            img.resize((D_W, round(D_W * h / w)), Image.LANCZOS).save(
-                out / 'd' / f'c{n:03d}.webp', 'WEBP', quality=D_Q, method=6)
-            cw = round(h * M_W / M_H)
-            cx = round(min(max(fx * w - cw / 2, 0), w - cw))
-            img.crop((cx, 0, cx + cw, h)).resize((M_W, M_H), Image.LANCZOS).save(
-                out / 'm' / f'c{n:03d}.webp', 'WEBP', quality=M_Q, method=6)
-        print(f'{shot.name}: {n} frames so far', flush=True)
+    with ProcessPoolExecutor() as pool:
+        pending = []
+        for s, shot in enumerate(shots):
+            for i, (w, h, buf) in enumerate(frames(shot)):
+                if s > 0 and i == 0:
+                    continue
+                fx, fy = focal(n)
+                xs.append(fx)
+                ys.append(fy)
+                n += 1
+                pending.append(pool.submit(write, (out, n, w, h, buf, fx, sets)))
+                # Keep memory flat: a 4K frame is 25 MB raw.
+                if len(pending) >= 16:
+                    pending.pop(0).result()
+            print(f'{shot.name}: {n} frames so far', flush=True)
+        for p in pending:
+            p.result()
 
     # The same track, every 6th frame, for the page (src/lib/focal.gen.ts).
     step = 6
