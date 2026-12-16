@@ -1,10 +1,10 @@
 import {useEffect, useRef} from 'react';
 import {details} from '../content';
-import {FRAME_COUNT, SHOT, focalAt, frameUrl, loadFrames, type FrameSet} from '../lib/frames';
+import {FRAME_COUNT, LAST, focalAt, frameUrl, loadFrames, pickFrameSet, type FrameSet} from '../lib/frames';
 import {clamp, pinProgress, range} from '../lib/math';
 import {onFrame} from '../lib/scroll';
 import {stageState} from '../lib/stageState';
-import {CARDS, HERO_OUT, OUTRO_IN, RAIL, REMAP, T_END, cardAmount, chapterAt, holdAmount} from '../lib/timeline';
+import {CARDS, HERO_OUT, OUTRO_IN, RAIL, REMAP, STOPS, T_END, cardAmount, chapterAt, holdAmount} from '../lib/timeline';
 import {ChapterRail} from './ChapterRail';
 import {DetailCard} from './DetailCard';
 import {HeroCopy} from './HeroCopy';
@@ -17,10 +17,12 @@ const BG = '#0b0908';
 type Props = {reduced: boolean; onProgress?: (loaded: number) => void};
 
 /**
- * The pinned section: the film, three stops with cards, the pull-back and
- * the closing line. Reads its own scroll progress every frame, paints the
- * frame for the current camera time onto a canvas and writes styles straight
- * onto the DOM. Nothing goes through React state while scrolling.
+ * The pinned section: the ring turning over the table, three stops with
+ * cards, the closing line. Reads its own scroll progress every frame, paints
+ * the film frame for the current time onto a canvas and writes styles
+ * straight onto the DOM. Nothing goes through React state while scrolling.
+ * Each paint is one whole frame of the film: no blending between frames and
+ * no enlarging past the frame's own pixels.
  */
 export function Flight({reduced, onProgress}: Props) {
   const root = useRef<HTMLElement>(null);
@@ -51,7 +53,7 @@ export function Flight({reduced, onProgress}: Props) {
         const span = section.offsetHeight - window.innerHeight;
         window.scrollTo({top: section.offsetTop + u * span, behavior: 'instant'});
         stageState.snap = true;
-        devFrame = Math.round(REMAP(u) * SHOT);
+        devFrame = Math.round(REMAP(u) * LAST);
       }
     }
 
@@ -62,14 +64,14 @@ export function Flight({reduced, onProgress}: Props) {
     let set: FrameSet | null = null;
     let cancel = () => {};
     const pickSet = () => {
-      const next: FrameSet = window.innerWidth < 768 ? 'm' : 'd';
+      const next = pickFrameSet();
       if (next === set) return;
       cancel();
       set = next;
       frames = new Array(FRAME_COUNT);
       loaded = 0;
-      // The hero frame, then every landing, so each stop is sharp first.
-      const holds = [0, 1, 2, 3, 4].map((t) => Math.round(t * SHOT));
+      // The hero frame, then every stop and the last frame, so each is there first.
+      const holds = [0, ...STOPS.map((t) => Math.round(t * LAST)), LAST];
       if (devFrame >= 0) holds.unshift(devFrame);
       cancel = loadFrames(set, holds, (i, img) => {
         frames[i] = img;
@@ -109,11 +111,15 @@ export function Flight({reduced, onProgress}: Props) {
     const ro = new ResizeObserver(resize);
     ro.observe(canvas);
 
-    /** Cover-fit a frame into a rect, cropping around the jewel rather than the centre. */
-    const draw = (img: HTMLImageElement, rx: number, ry: number, rw: number, rh: number, fx: number, fy: number, zoom: number) => {
+    /**
+     * Cover-fit a frame into a rect, cropping around the jewel rather than the
+     * centre. No zoom on top: the frame set is picked so cover-fit already
+     * lands at or below one frame pixel per device pixel.
+     */
+    const draw = (img: HTMLImageElement, rx: number, ry: number, rw: number, rh: number, fx: number, fy: number) => {
       const iw = img.naturalWidth;
       const ih = img.naturalHeight;
-      const s = Math.max(rw / iw, rh / ih) * zoom;
+      const s = Math.max(rw / iw, rh / ih);
       const vw = rw / s;
       const vh = rh / s;
       const sx = clamp(fx * iw - vw / 2, 0, iw - vw);
@@ -121,8 +127,6 @@ export function Flight({reduced, onProgress}: Props) {
       ctx.drawImage(img, sx, sy, vw, vh, rx, ry, rw, rh);
     };
     let lastKey = '';
-    let lastPlayhead = 0;
-    let velocity = 0;
     let isReady = false;
 
     let playhead = 0;
@@ -151,23 +155,19 @@ export function Flight({reduced, onProgress}: Props) {
       const {p: u, rect} = pinProgress(section);
       const mobile = window.innerWidth < 768;
 
-      // The camera chases the remapped target, never slower than a quarter
-      // of a shot per second, faster the further behind it is.
+      // The turn chases the remapped target, never slower than 6 % of the
+      // shot per second, faster the further behind it is.
       const target = REMAP(u);
       if (stageState.snap) {
         playhead = target;
         stageState.snap = false;
       }
       const diff = target - playhead;
-      const step = Math.max(0.25, Math.abs(diff) * 3.2) * dt;
+      const step = Math.max(0.06, Math.abs(diff) * 3.2) * dt;
       playhead = Math.abs(diff) <= step ? target : playhead + Math.sign(diff) * step;
       stageState.t = clamp(playhead, 0, T_END);
       stageState.u = u;
       const onScreen = rect.bottom > 0 && rect.top < window.innerHeight;
-      // Playhead speed in shots per second, smoothed, for the motion trail.
-      const v = Math.abs(playhead - lastPlayhead) / Math.max(dt, 1e-3);
-      lastPlayhead = playhead;
-      velocity += (v - velocity) * Math.min(1, dt * 10);
 
       // Cards
       let active = -1;
@@ -195,7 +195,8 @@ export function Flight({reduced, onProgress}: Props) {
         stageState.hold = holdAmount(u, CARDS[active]);
       }
 
-      // Hero type blurs away in a stagger.
+      // Hero type blurs away in a stagger. The blur filter comes off as soon
+      // as a line is fully in or fully out, so no layer keeps paying for it.
       const hk = range(u, HERO_OUT[0], HERO_OUT[1]);
       if (hk !== heroK && heroRef.current) {
         heroK = hk;
@@ -204,7 +205,8 @@ export function Flight({reduced, onProgress}: Props) {
         heroNodes.forEach((n, i) => {
           const k = clamp((hk - i * stagger) / 0.6);
           n.style.opacity = String(1 - k);
-          n.style.filter = k > 0.001 ? `blur(${(k * 14).toFixed(2)}px)` : 'none';
+          const moving = k > 0.001 && k < 0.999;
+          n.style.filter = moving ? `blur(${(k * 14).toFixed(2)}px)` : 'none';
           n.style.transform = k > 0.001 ? `translate3d(0, ${(-k * 26).toFixed(1)}px, 0)` : '';
         });
         heroRef.current.style.visibility = hk >= 1 ? 'hidden' : 'visible';
@@ -237,11 +239,8 @@ export function Flight({reduced, onProgress}: Props) {
 
       // ---- paint ----------------------------------------------------------
       if (!onScreen || !W || !H) return;
-      const frameIndex = clamp(Math.round(stageState.t * SHOT), 0, FRAME_COUNT - 1);
-      // The hero breathes: a slow push and release while nothing else moves.
-      const rest = 1 - range(stageState.t, 0, 0.12);
-      const breath = mobile ? 0 : rest * (0.5 - 0.5 * Math.cos((now / 1000) * 0.32)) * 0.025;
-      const key = `${frameIndex}|${active}|${activeE.toFixed(4)}|${stageState.hold.toFixed(3)}|${breath.toFixed(4)}|${W}|${H}`;
+      const frameIndex = clamp(Math.round(stageState.t * LAST), 0, FRAME_COUNT - 1);
+      const key = `${frameIndex}|${active}|${activeE.toFixed(4)}|${W}|${H}`;
       if (!dirty && key === lastKey) return;
       const img = nearest(frameIndex);
       if (!img) return;
@@ -266,17 +265,9 @@ export function Flight({reduced, onProgress}: Props) {
         }
       }
       const [fx, fy] = focalAt(stageState.t);
-      const push = mobile ? 0.025 : 0.06;
-      const zoom = 1 + breath + (activeE > 0 ? push * activeE + 0.035 * stageState.hold * activeE : 0);
       // Portrait frames are already centred on the jewel.
       const focusX = set === 'm' ? 0.5 : fx;
-
-      // At speed the previous frame lingers, a cheap motion trail.
-      const persist = active < 0 ? clamp((velocity - 0.7) * 0.28, 0, 0.5) : 0;
-      ctx.globalAlpha = 1 - persist;
-      draw(img, rx, ry, rw, rh, focusX, fy, zoom);
-      ctx.globalAlpha = 1;
-      if (persist > 0.01) dirty = true;
+      draw(img, rx, ry, rw, rh, focusX, fy);
 
       // Ready once the exact frame is on screen and a first handful has arrived.
       if (!isReady && img === frames[frameIndex] && (loaded >= Math.min(READY_AT, 6) || devFrame >= 0)) {
@@ -305,7 +296,8 @@ export function Flight({reduced, onProgress}: Props) {
       <section id="flight" data-theme="night" aria-labelledby="flight-title" className="relative bg-bg text-fg">
         <div className="relative h-svh overflow-hidden">
           <picture>
-            <source media="(max-width: 767px)" srcSet={frameUrl('m', 0)} />
+            <source media="(max-width: 767px), (orientation: portrait)" srcSet={frameUrl('m', 0)} />
+            <source media="(min-width: 1921px), (min-height: 1081px), (min-resolution: 1.01dppx)" srcSet={frameUrl('x', 0)} />
             <img src={frameUrl('d', 0)} alt="" className="absolute inset-0 h-full w-full object-cover" />
           </picture>
           <HeroCopy />

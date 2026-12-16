@@ -1,4 +1,4 @@
-import {FOCAL_STEP, FOCAL_X, FOCAL_Y} from './focal.gen';
+import {FOCAL_STEP, FOCAL_X, FOCAL_Y, FRAME_COUNT} from './frames.gen';
 import {clamp, lerp} from './math';
 
 /**
@@ -6,23 +6,44 @@ import {clamp, lerp} from './math';
  * a video means async seeks that drop under fast scrolling, while decoded
  * frames make picking one an array index.
  *
- * Source: four 4K shots chained through the keyframes (wide → stone from
- * above → setting in profile → pavé → wide, turned), 24 fps, cut by
- * scripts/frames.py. `d` is the landscape cut, `m` the portrait cut for phones.
+ * Source: one continuous 6 s 4K shot (Seedance 2.5): the ring levitating
+ * over the black table, turning on a fixed vertical axis, camera still.
+ * Camera time t runs 0–1 across the shot (frame t × LAST). Cut by
+ * scripts/frames.py into three sets:
+ *   d  1920×1080, landscape screens up to 1920 device px
+ *   x  2560×1440, larger or denser landscape screens
+ *   m  portrait, phones and portrait tablets
  */
 
-export const FRAME_COUNT = 481;
-/** Frames per shot: camera time t (0–4) maps to frame t × SHOT. */
-export const SHOT = (FRAME_COUNT - 1) / 4;
+export {FRAME_COUNT};
+export const LAST = FRAME_COUNT - 1;
 
-export type FrameSet = 'd' | 'm';
+export type FrameSet = 'd' | 'x' | 'm';
+
+/** Native size of each set. The canvas never asks a frame for more than this. */
+export const SET_SIZE: Record<FrameSet, [number, number]> = {d: [1920, 1080], x: [2560, 1440], m: [864, 1872]};
+
+/**
+ * The smallest set that covers the canvas at one frame pixel per device
+ * pixel. Portrait screens take the portrait cut. DPR is capped at 2, as the
+ * canvas is.
+ */
+export function pickFrameSet(): FrameSet {
+  const w = window.innerWidth;
+  const h = window.innerHeight;
+  if (w < 768 || h > w) return 'm';
+  const dpr = Math.min(2, window.devicePixelRatio || 1);
+  const [dw, dh] = SET_SIZE.d;
+  // Cover-fit scale the `d` set would need on this screen.
+  return Math.max((w * dpr) / dw, (h * dpr) / dh) > 1.001 ? 'x' : 'd';
+}
 
 export const frameUrl = (set: FrameSet, i: number) =>
   `${import.meta.env.BASE_URL}frames/${set}/c${String(i + 1).padStart(3, '0')}.webp`;
 
 /** Where the jewel sits in the landscape frame (0–1) at camera time t. */
 export function focalAt(t: number): [number, number] {
-  const f = clamp(t * SHOT, 0, FRAME_COUNT - 1) / FOCAL_STEP;
+  const f = clamp(t * LAST, 0, LAST) / FOCAL_STEP;
   const i = Math.min(FOCAL_X.length - 2, Math.floor(f));
   const k = f - i;
   return [lerp(FOCAL_X[i], FOCAL_X[i + 1], k), lerp(FOCAL_Y[i], FOCAL_Y[i + 1], k)];
@@ -43,16 +64,28 @@ function loadOrder(count: number, priority: number[]): number[] {
   return order;
 }
 
+/**
+ * Resolves once the frame has loaded and, where the browser allows, decoded.
+ * decode() can stay pending for large images under memory pressure, which
+ * would stall a loader worker for good; it gets 1.5 s, then the frame is
+ * used as it is (it decodes on first paint instead).
+ */
 function loadOne(src: string): Promise<HTMLImageElement> {
   return new Promise((resolve, reject) => {
     const img = new Image();
     img.decoding = 'async';
     img.onerror = () => reject(new Error(`Failed to load ${src}`));
+    img.onload = () => {
+      let done = false;
+      const finish = () => {
+        if (done) return;
+        done = true;
+        resolve(img);
+      };
+      img.decode().then(finish, finish);
+      window.setTimeout(finish, 1500);
+    };
     img.src = src;
-    img.decode().then(
-      () => resolve(img),
-      () => (img.complete && img.naturalWidth ? resolve(img) : (img.onload = () => resolve(img))),
-    );
   });
 }
 
