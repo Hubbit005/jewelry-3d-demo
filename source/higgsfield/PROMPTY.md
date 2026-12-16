@@ -170,3 +170,42 @@ One continuous, slow, perfectly smooth cinematic macro camera move on a motion-c
 ```
 One continuous, slow, perfectly smooth cinematic camera move on a motion-control rig. Start: an extreme macro of the pavé diamonds on the ring's shoulder, the ruby a soft red glow above. The camera pulls back and rises in a single steady move, the focus widening, revealing the whole ruby ring standing upright on the black obsidian surface, while the ring slowly turns on the spot by about 60 degrees, as if on a hidden turntable. It ends on a wide night shot: the ring small in the centre of the frame in three-quarter view, the warm beam of light from the upper left, the red caustic glow on the black surface, the soft amber bokeh behind. The ring keeps exactly the same rigid shape throughout: same oval ruby, same four double gold claws, same pavé shoulders, same band. Red fire shifts inside the ruby as it turns, highlights travel across the gold. Constant speed, no cuts, no zoom pumping, no shaking, no morphing, no new objects, no text.
 ```
+
+## 11. Nowy film: obrót pierścionka nad blatem, Seedance 2.5 (16.12.2026)
+
+- Model: Seedance 2.5, tryb `omni_reference`, 6 s, 16:9, bez dźwięku. Wersje robocze 480p, finał 4K z wybranej wersji roboczej (`draft_job_id`).
+- `image_references`: 1. packshot (`ring-packshot-final`), 2. K0 A, 3. K1v3 A, 4. K2v3 A, 5. K3v2 A, 6. K4v2 A. K1–K4 to edycje z packshotem z gałęzi `claude/keen-johnson-udewrm` (16.12.2026), zgodne z `docs/PIERSCIONEK-WZORZEC.md`.
+
+**Wersja robocza 1** (job ce8955a6)
+```
+Product turntable film of the gold ruby ring shown in the reference images. The first reference (studio packshot) is the master for the ring's construction. The other references show the same ring and the set: a dark, glossy black stone tabletop, a diagonal streak of warm amber light from the upper left, soft golden bokeh in the dark background.
+
+One continuous 6-second shot. Locked-off camera, slightly above the ring, looking a little down at it, framed like the second reference but closer: the ring is centred and fills about half of the frame height, with its reflection visible below. No cuts, no orbit, no pan. At most a very slight, steady push-in.
+
+The ring floats in mid-air, upright on its band, hovering about 4 cm above the glossy tabletop. There is always a clear gap of dark air between the lowest point of the gold band and the table; the band never touches the surface and never sinks into it. The tabletop shows a clean mirror reflection of the floating ring and a soft red glow from the ruby on the surface beneath it.
+
+The ring turns slowly around a fixed vertical axis through its own centre, like on an invisible turntable: about 135 degrees in total over 6 seconds, at a perfectly constant angular speed, in one direction only, with no wobble, no tilt, no bobbing and no change of height or position. It starts face-on, looking through the band with the ruby on top, as in the second reference, and turns through a three-quarter view and a side profile until we see it from the other side.
+
+The ring is one rigid, solid object with fixed geometry, identical in every frame: an oval ruby with its flat table facing up and its long axis along the band; four double claw prongs (eight gold wires) gripping the ruby at its four corners; a gallery rail under the stone; split cathedral shoulders with an open triangular window under the head; one row of about twelve small, equal round diamonds in pavé on each upper shoulder; a thin, smooth, round polished gold band below the pavé. The ruby stays exactly above the centre of the band. Nothing bends, melts, morphs, slides or changes size. Only the viewing angle changes; highlights glide naturally over the gold and the facets.
+
+Photoreal macro jewellery cinematography, the whole ring in sharp focus, rich blacks, warm gold, deep red. No people, no hands, no text, no logo. Silent.
+```
+
+Wynik wersji 1: niezaliczona. Pierścionek stoi na blacie (obrączka styka się z odbiciem), kamera mocno najeżdża (pierścionek rośnie ok. 2,5×), pierścionek dryfuje w prawo i wraca, obrót ok. 180°, w profilu pavé w dwóch rzędach prawie do blatu.
+
+**Wersja robocza 2** (job dea4a619)
+```
+Levitating product turntable of the gold ruby ring from the reference images. Use the first reference (studio packshot) for the ring's exact construction. Use the other references only for the ring's materials and for the set and light: a dark, glossy black stone tabletop, a diagonal streak of warm amber light from the upper left, soft golden bokeh in the dark background. Unlike the references, where the ring stands on the table, here the ring does not touch anything: it levitates.
+
+One continuous 6-second shot from a static tripod camera. No zoom, no dolly, no push-in, no orbit, no pan, no cuts. The camera is a little above the ring, looking slightly down. The ring sits in the exact centre of the frame and keeps the same size from the first frame to the last: the ring is about 45 percent of the frame height.
+
+The ring is suspended upright in mid-air, about 5 cm above the glossy tabletop. Between the lowest point of the gold band and the tabletop there is a clear band of dark empty space, about one third of the ring's height, in every frame. The ring never descends, never touches the table and never sinks into it. Below the gap, the polished table shows a separate, slightly blurred mirror reflection of the floating ring and a soft pool of red light cast by the ruby.
+
+The ring turns on the spot around a fixed vertical axis through its own centre, like on an invisible turntable, at one perfectly constant speed, in one direction, 120 degrees in total: at 0 s it is face-on, looking through the band with the ruby on top; at 1.5 s it has turned 30 degrees; at 3 s, 60 degrees (three-quarter view); at 4.5 s, 90 degrees (side profile, the band seen edge-on); at 6 s, 120 degrees (three-quarter view from the other side). It never turns back. No wobble, no tilt, no bobbing, no drift sideways, no change of height.
+
+The ring is one rigid, solid piece of jewellery with fixed geometry, identical in every frame: an oval ruby with its flat table facing up and its long axis along the band, about 45 percent as wide as the band; four double claw prongs (eight gold wires) gripping the ruby at its four corners; a gallery rail under the stone; split cathedral shoulders with an open triangular window under the head; on each upper shoulder a single row of about twelve tiny, equal round diamonds, which ends about one third of the way down the band; below that, a thin, smooth, plain polished gold band. The ruby stays exactly above the centre of the band. Nothing bends, melts, morphs, slides or changes size. Only the viewing angle changes; highlights glide naturally over the gold and the facets.
+
+Photoreal macro jewellery cinematography, the whole ring in sharp focus, rich blacks, warm gold, deep red. No people, no hands, no stand, no wire, no text, no logo. Silent.
+```
+
+Wynik wersji 2: niezaliczona. Pierwsza klatka to wierna kopia K0 (mały pierścionek stojący na blacie), potem mocny najazd; obrączka styka się z odbiciem we wszystkich 6 klatkach; obrót prawie cały w ostatniej sekundzie (ok. 60°), nie ze stałą prędkością; rubin w klatce 60% ok. 55% szerokości obrączki.

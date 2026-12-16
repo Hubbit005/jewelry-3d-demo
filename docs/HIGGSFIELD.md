@@ -16,3 +16,14 @@ Limit projektu: **400 kredytów**. Do 15.12.2026 każda generacja po zgodzie Hub
 | 15.12.2026 | Film finalny: 4 ujęcia × 5 s (po „tak” Huberta) | Kling 4.0 | 4K, 16:9 | 180,00 | 387,50 |
 
 Pozostało z limitu: **12,50** (rezerwa planu 7,50 + 5,00 poza planem).
+
+## Etap 3: nowy film z pierścionkiem, Seedance 2.5 (od 16.12.2026)
+
+Etap 2 (Poprawki 1, gałąź `claude/keen-johnson-udewrm`, niescalona) zakończony; jego wydatki są zapisane w tamtej gałęzi. Saldo konta na start etapu 3: **230,50 kr.**, w całości tylko na ten film. Plan Huberta: wersje robocze 480p po 18 kr. (najwyżej 3, czyli 54 kr.), finał 4K z zatwierdzonej wersji roboczej (`draft_job_id`, spodziewane 168 kr.) dopiero po jego „tak”.
+
+Referencje (`image_references`, tryb `omni_reference`): packshot, K0 A, K1v3 A, K2v3 A, K3v2 A, K4v2 A.
+
+| Data | Co | Model | Rozdzielczość | Koszt | Suma | Saldo konta |
+|---|---|---|---|---:|---:|---:|
+| 16.12.2026 | Wersja robocza 1: obrót pierścionka nad blatem, 6 s (job ce8955a6) | Seedance 2.5, omni_reference | 480p, 16:9 | 18,00 | 18,00 | 212,50 |
+| 16.12.2026 | Wersja robocza 2: poprawiony prompt (lewitacja, statyczna kamera, obrót 120° z podziałem w czasie) (job dea4a619) | Seedance 2.5, omni_reference | 480p, 16:9 | 18,00 | 36,00 | 194,50 |
