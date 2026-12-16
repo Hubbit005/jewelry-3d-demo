@@ -30,7 +30,6 @@ Limit etapu: **350 kredytów** (na koncie 360, plan Plus do 18.12.2026; generacj
 | 16.12.2026 | Próba: ujęcie 3 (K2v2 B → K3 B), 5 s | Kling 4.0 | 720p, 16:9 | 12,50 | 32,00 |
 | 16.12.2026 | Druga próba: ujęcie 3, prompt bez „dziurek” w obrączce (wysłana przed wstrzymaniem filmu przez Huberta) | Kling 4.0 | 720p, 16:9 | 12,50 | 44,50 |
 | 16.12.2026 | Edycje K1, K2, K3 z packshotem jako wzorem budowy, po 2 warianty (po „tak” Huberta) | GPT Image 2.6, xhigh | 2k, 16:9 | 21,00 | 65,50 |
-
 | 16.12.2026 | Nowe K1 i K4 z packshotem jako wzorem, po 2 warianty (po „tak” Huberta) | GPT Image 2.6, xhigh | 2k, 16:9 | 14,00 | 79,50 |
 | 16.12.2026 | Próby 4 ujęć z nowych klatek, 5 s każde | Kling 4.0 | 720p, 16:9 | 50,00 | 129,50 |
 
@@ -39,3 +38,5 @@ Limit filmu: najpierw 200 kr., potem podniesiony przez Huberta do **310 kr.** Fi
 Pozostało z limitu etapu (350): **220,50**. Z limitu filmu (310): **180,50**, czyli dokładnie 4 ujęcia 4K po 45 kr. plus 0,50 zapasu.
 
 Wstrzymane 16.12.2026 przez Huberta: klatki kluczowe pokazują różne pierścionki (K1 i K3 niezgodne z packshotem). Bez 4K do czasu zgodnych klatek; lista kontrolna w `docs/PIERSCIONEK-WZORZEC.md`.
+
+**Film z lotem kamery odrzucony (16.12.2026).** We wszystkich 4 próbach 720p środek ujęcia deformuje pierścionek (obrączka się wygina, rubin zmienia kształt); pierwsza i ostatnia klatka są dobre. Hubert zatrzymał wideo: żadnego 4K ujęć. Wszystkie 4 próby skończyły się przed zatrzymaniem, więc nie było czego anulować. Nowy plan: przystanki to zatwierdzone klatki K0–K4, ruch (najazd, dryf, przenikanie przez światło) robi kod. Jedyna planowana generacja: upscale K0–K4 do 4K (5 × 2 kr. = 10 kr.), po „tak” Huberta.
