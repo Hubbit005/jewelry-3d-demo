@@ -69,7 +69,7 @@ export function createConfigurator(canvas: HTMLCanvasElement, quality: Quality, 
   // Panel on the right (desktop) or below: shift the ring off-centre.
   let offsetX = 0;
 
-  // Background follows the theme.
+  // Background matches the page ground.
   const bg = new Color('#0b0908');
   const bgTo = new Color('#0b0908');
   // With bloom, the composer tone-maps the background too: feed it the colour that comes out right.

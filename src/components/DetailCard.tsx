@@ -1,5 +1,5 @@
 import {type Ref} from 'react';
-import {details, type Detail} from '../content';
+import {type Detail} from '../content';
 
 type Props = {detail: Detail; side: 'left' | 'right'; still?: boolean; ref?: Ref<HTMLElement>};
 
@@ -24,13 +24,7 @@ export function DetailCard({detail, side, still, ref}: Props) {
       style={still ? undefined : {visibility: 'hidden'}}
       className={`${frame} flex flex-col bg-ivory text-ink`}
     >
-      <div data-k className="label flex items-center justify-between text-ink/60">
-        <span>
-          N° {detail.index} / 0{details.length}
-        </span>
-        <span>Ember Solitaire</span>
-      </div>
-      <p data-k className="label mt-[clamp(14px,4svh,44px)] text-[#a3122f] max-md:mt-4">
+      <p data-k className="label text-[#a3122f]">
         {detail.eyebrow}
       </p>
       <h3 data-k id={`detail-${detail.id}`} className="display mt-2 text-[clamp(44px,4.6vw,86px)] max-md:text-[44px]">

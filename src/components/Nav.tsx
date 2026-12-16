@@ -1,8 +1,6 @@
 import {useEffect, useRef} from 'react';
 import {brand} from '../content';
 import {bag, useBag} from '../lib/bag';
-import {toggleTheme, useTheme} from '../lib/theme';
-import {useReducedMotion} from '../hooks/useReducedMotion';
 import {onFrame, scrollToHash} from '../lib/scroll';
 
 const LINKS: [string, string][] = [
@@ -14,8 +12,6 @@ const LINKS: [string, string][] = [
 /** Fixed bar: wordmark, three anchors, the bag. Difference blend keeps it legible on dark film and ivory cards alike. */
 export function Nav() {
   const {items} = useBag();
-  const theme = useTheme();
-  const reduced = useReducedMotion();
   const ref = useRef<HTMLElement>(null);
 
   // Slides away while reading down, comes back on the way up or near the top.
@@ -54,20 +50,6 @@ export function Nav() {
           ))}
         </ul>
         <div className="flex items-center gap-6 max-md:gap-4">
-          <button
-            type="button"
-            onClick={(e) => {
-              const r = e.currentTarget.getBoundingClientRect();
-              toggleTheme({x: r.left + r.width / 2, y: r.top + r.height / 2}, reduced);
-            }}
-            aria-label={theme === 'night' ? 'Switch to day' : 'Switch to night'}
-            className="label flex items-center gap-2 opacity-90 hover:opacity-100"
-          >
-            <span aria-hidden className="relative block size-3.5 overflow-hidden rounded-full border border-current">
-              <span className={`absolute inset-y-0 left-0 w-1/2 bg-current transition-transform duration-500 ${theme === 'day' ? 'translate-x-full' : ''}`} />
-            </span>
-            <span aria-hidden className="max-sm:hidden">{theme === 'night' ? 'Night' : 'Day'}</span>
-          </button>
           <button type="button" onClick={() => bag.setOpen(true)} className="label flex items-center gap-2 opacity-90 hover:opacity-100">
             Bag <span className="inline-grid min-w-6 place-items-center rounded-full border border-current px-1.5 py-0.5">{count}</span>
             <span className="sr-only">items</span>

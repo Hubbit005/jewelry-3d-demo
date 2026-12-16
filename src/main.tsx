@@ -2,9 +2,6 @@ import {StrictMode} from 'react';
 import {createRoot} from 'react-dom/client';
 import App from './App';
 import './index.css';
-import {initTheme} from './lib/theme';
-
-initTheme();
 
 // The pinned stage depends on scroll position; always start at the top.
 if ('scrollRestoration' in history) history.scrollRestoration = 'manual';

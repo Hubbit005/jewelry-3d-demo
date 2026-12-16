@@ -30,9 +30,8 @@
   font-display: swap;
 }
 
-/* ---- Theme: night is the default, day is warm ivory and powder blush ---- */
-:root,
-[data-theme='night'] {
+/* ---- Colours: the page is night only ---- */
+:root {
   --bg: #0b0908;
   --bg-2: #14110f;
   --bg-3: #1f1a17;
@@ -42,17 +41,6 @@
   --accent: #c4183c;
   --accent-soft: #e8526b;
 }
-[data-theme='day'] {
-  --bg: #f2ece4;
-  --bg-2: #e9d8d1;
-  --bg-3: #ddcbc2;
-  --fg: #1a1412;
-  --fg-muted: #6e625b;
-  --line: rgb(26 20 18 / 0.14);
-  --accent: #a3122f;
-  --accent-soft: #c4183c;
-}
-
 @theme inline {
   --color-bg: var(--bg);
   --color-bg-2: var(--bg-2);
@@ -223,8 +211,3 @@ body {
   [class*='animate-[name-in'] { animation: none !important; }
 }
 
-/* Held for two frames while the theme flips under the shader cover. */
-html.theme-snap,
-html.theme-snap * {
-  transition: none !important;
-}

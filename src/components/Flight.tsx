@@ -4,8 +4,7 @@ import {FRAME_COUNT, SHOT, focalAt, frameUrl, loadFrames, pickFrameSet, type Fra
 import {clamp, pinProgress, range} from '../lib/math';
 import {onFrame} from '../lib/scroll';
 import {stageState} from '../lib/stageState';
-import {CARDS, HERO_OUT, OUTRO_IN, RAIL, REMAP, T_END, cardAmount, chapterAt, holdAmount} from '../lib/timeline';
-import {ChapterRail} from './ChapterRail';
+import {CARDS, HERO_OUT, OUTRO_IN, REMAP, T_END, cardAmount, holdAmount} from '../lib/timeline';
 import {DetailCard} from './DetailCard';
 import {HeroCopy} from './HeroCopy';
 import {Outro} from './Outro';
@@ -27,7 +26,6 @@ export function Flight({reduced, onProgress}: Props) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const heroRef = useRef<HTMLDivElement>(null);
   const outroRef = useRef<HTMLDivElement>(null);
-  const railRef = useRef<HTMLDivElement>(null);
   const dimRef = useRef<HTMLDivElement>(null);
   const cardRefs = useRef<(HTMLElement | null)[]>([]);
 
@@ -135,7 +133,6 @@ export function Flight({reduced, onProgress}: Props) {
     let heroNodes: HTMLElement[] = [];
     let heroK = -1;
     let outroK = -1;
-    let railState = '';
 
     const styleCard = (el: HTMLElement, e: number, side: 'left' | 'right', mobile: boolean) => {
       const off = (1 - e) * 100;
@@ -221,18 +218,6 @@ export function Flight({reduced, onProgress}: Props) {
           n.style.transform = `translate3d(0, ${((1 - e) * 110).toFixed(2)}%, 0)`;
         });
         if (dimRef.current) dimRef.current.style.opacity = (ok * 0.55).toFixed(3);
-      }
-
-      // Chapter rail
-      const chapter = chapterAt(u);
-      const fill = range(u, RAIL[0] + 0.02, RAIL[1] - 0.02);
-      const rs = `${chapter}|${fill.toFixed(3)}`;
-      if (rs !== railState && railRef.current) {
-        railState = rs;
-        const rail = railRef.current;
-        rail.style.opacity = chapter < 0 ? '0' : '1';
-        rail.style.setProperty('--fill', fill.toFixed(4));
-        rail.querySelectorAll<HTMLElement>('[data-ch]').forEach((n, i) => n.toggleAttribute('data-on', i === chapter));
       }
 
       // ---- paint ----------------------------------------------------------
@@ -344,7 +329,6 @@ export function Flight({reduced, onProgress}: Props) {
             side={CARDS[i].side}
           />
         ))}
-        <ChapterRail ref={railRef} />
       </div>
     </section>
   );

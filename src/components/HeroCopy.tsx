@@ -10,11 +10,6 @@ export function HeroCopy({ref}: {ref?: Ref<HTMLDivElement>}) {
   const [first, second, third] = hero.title;
   return (
     <div ref={ref} className="pointer-events-none absolute inset-0 z-10">
-      <div className="absolute inset-x-0 top-[clamp(84px,13svh,128px)] flex justify-center">
-        <p data-out className="label text-muted">
-          {hero.eyebrow}
-        </p>
-      </div>
       <h1 className="display text-fg">
         <span
           data-out
@@ -36,15 +31,6 @@ export function HeroCopy({ref}: {ref?: Ref<HTMLDivElement>}) {
       >
         {hero.lede}
       </p>
-      <div
-        data-out
-        className="label absolute right-[6vw] bottom-[clamp(28px,7svh,64px)] flex items-center gap-3 text-muted max-md:hidden"
-      >
-        {hero.cue}
-        <span className="relative block h-10 w-px overflow-hidden bg-line">
-          <span className="absolute inset-x-0 top-0 h-1/2 animate-[cue_2.4s_var(--ease-silk)_infinite] bg-fg motion-reduce:animate-none" />
-        </span>
-      </div>
     </div>
   );
 }

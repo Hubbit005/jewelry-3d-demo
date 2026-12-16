@@ -44,10 +44,3 @@ export const holdAmount = (u: number, w: CardWindow) => clamp((u - w.inA) / (w.o
 
 export const HERO_OUT: [number, number] = [0.008, 0.07];
 export const OUTRO_IN: [number, number] = [0.92, 0.97];
-export const RAIL: [number, number] = [0.1, 0.9];
-
-/** Which chapter the rail lights, or -1 outside the stops. */
-export function chapterAt(u: number) {
-  if (u < RAIL[0] || u > RAIL[1]) return -1;
-  return u < 0.42 ? 0 : u < 0.68 ? 1 : 2;
-}

@@ -10,10 +10,8 @@ export const brand = {
 };
 
 export const hero = {
-  eyebrow: 'Noctelle · The Ember collection',
   title: ['Light,', 'kept', 'after dark.'] as const,
   lede: 'A ruby solitaire in 18k gold, cut to hold its glow when the lights go down.',
-  cue: 'Scroll',
 };
 
 export type Detail = {
@@ -106,11 +104,9 @@ export const craft = {
   flame: {
     image: 'campaign-candle',
     alt: 'Fingers wearing the ruby ring beside a lit candle, red light falling on the skin.',
-    eyebrow: 'Evening light',
     lines: ['Gold warms', 'under one flame.'] as const,
   },
   macro: {
-    eyebrow: 'Up close',
     title: ['Three kinds', 'of light'] as const,
     tiles: [
       {video: 'loop-ruby', label: 'Ruby', text: 'Light enters at the table and comes back through the crown.'},

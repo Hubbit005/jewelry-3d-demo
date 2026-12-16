@@ -33,7 +33,6 @@ export function Configurator({reduced}: {reduced: boolean}) {
     let offFrame = () => {};
     let activeIO: IntersectionObserver | null = null;
     let ro: ResizeObserver | null = null;
-    let mo: MutationObserver | null = null;
 
     const boot = async () => {
       const {createConfigurator} = await import('../three/configurator');
@@ -68,8 +67,6 @@ export function Configurator({reduced}: {reduced: boolean}) {
       ro = new ResizeObserver(place);
       ro.observe(el);
       place();
-      mo = new MutationObserver(() => stage.setBackground(readBg()));
-      mo.observe(document.documentElement, {attributes: true, attributeFilter: ['data-theme']});
     };
 
     const near = new IntersectionObserver(
@@ -86,7 +83,6 @@ export function Configurator({reduced}: {reduced: boolean}) {
       near.disconnect();
       activeIO?.disconnect();
       ro?.disconnect();
-      mo?.disconnect();
       offFrame();
       stageRef.current?.dispose();
       stageRef.current = null;

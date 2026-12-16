@@ -60,20 +60,12 @@ export function Craft({reduced}: {reduced: boolean}) {
                 </div>
               </div>
               <div className={`col-span-12 md:col-span-4 ${flip ? 'md:order-1 md:col-start-2' : 'md:col-start-8'}`}>
-                <p data-reveal className="label flex items-center gap-3 text-muted">
-                  <span className="text-accent-soft">0{i + 1}</span>
-                  <span className="h-px w-8 bg-line" />
-                  {s.eyebrow}
-                </p>
-                <h3 data-reveal style={{'--d': '80ms'} as React.CSSProperties} className="display mt-6 text-[clamp(44px,5.6vw,96px)]">
+                <h3 data-reveal style={{'--d': '80ms'} as React.CSSProperties} className="display text-[clamp(44px,5.6vw,96px)]">
                   {s.title[0]}{' '}
                   <em className="block text-accent-soft">{s.title[1]}</em>
                 </h3>
                 <p data-reveal style={{'--d': '160ms'} as React.CSSProperties} className="mt-7 max-w-[38ch] text-[16px] leading-[1.65] text-muted">
                   {s.body}
-                </p>
-                <p data-reveal style={{'--d': '240ms'} as React.CSSProperties} className="label mt-8 border-t border-line pt-4 text-muted">
-                  {s.piece} · 18k gold, ruby
                 </p>
               </div>
             </article>
@@ -95,10 +87,7 @@ export function Craft({reduced}: {reduced: boolean}) {
         />
         <div aria-hidden className="absolute inset-0 bg-[linear-gradient(180deg,rgb(11_9_8/0.55)_0%,transparent_28%,transparent_55%,rgb(11_9_8/0.8)_100%)]" />
         <figcaption className="absolute inset-x-[6vw] bottom-[clamp(40px,9svh,96px)] text-ivory">
-          <p data-reveal className="label text-ivory/70">
-            {craft.flame.eyebrow}
-          </p>
-          <p data-reveal style={{'--d': '100ms'} as React.CSSProperties} className="display mt-5 text-[clamp(52px,8.4vw,156px)]">
+          <p data-reveal className="display text-[clamp(52px,8.4vw,156px)]">
             {craft.flame.lines[0]}{' '}
             <em className="block pl-[1.1em] text-accent-soft max-md:pl-[0.5em]">{craft.flame.lines[1]}</em>
           </p>
@@ -111,9 +100,6 @@ export function Craft({reduced}: {reduced: boolean}) {
           <h3 data-reveal className="display text-[clamp(44px,6vw,110px)]">
             {craft.macro.title[0]} <em className="text-accent-soft">{craft.macro.title[1]}</em>
           </h3>
-          <p data-reveal className="label pb-3 text-muted">
-            {craft.macro.eyebrow}
-          </p>
         </div>
         <ul className="mt-14 grid gap-6 md:grid-cols-3">
           {craft.macro.tiles.map((m, i) => (
@@ -121,10 +107,9 @@ export function Craft({reduced}: {reduced: boolean}) {
               <div className="relative aspect-[4/5] overflow-hidden rounded-[2px] bg-bg-2 max-md:aspect-[4/3]">
                 <LoopVideo name={m.video} reduced={reduced} className="absolute inset-0 h-full w-full object-cover" />
               </div>
-              <div className="mt-5 flex gap-5 border-t border-line pt-4">
-                <span className="label shrink-0 text-accent-soft">{m.label}</span>
-                <p className="text-[15px] leading-[1.55] text-muted">{m.text}</p>
-              </div>
+              <p className="mt-5 border-t border-line pt-4 text-[15px] leading-[1.55] text-muted">
+                <span className="text-fg">{m.label}.</span> {m.text}
+              </p>
             </li>
           ))}
         </ul>

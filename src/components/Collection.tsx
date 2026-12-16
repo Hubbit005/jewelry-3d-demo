@@ -45,7 +45,6 @@ function ProductCard({p, i}: {p: Product; i: number}) {
           sizes="(min-width: 1280px) 22vw, (min-width: 640px) 44vw, 88vw"
           className="h-full w-full object-cover transition-transform duration-[1.4s] ease-[var(--ease-silk)] group-hover:scale-[1.04]"
         />
-        <span className="label absolute top-4 left-4 text-ink/55">0{i + 1}</span>
       </div>
       <h3 className="display mt-6 text-[clamp(30px,2.4vw,40px)]">{p.name}</h3>
       <p className="mt-2 min-h-[3em] text-[14px] leading-[1.5] text-muted">{p.detail}</p>
@@ -103,8 +102,7 @@ export function Collection() {
         {/* The set */}
         <div data-reveal className="mt-[clamp(110px,20svh,220px)] grid items-center gap-10 rounded-[4px] border border-line p-[clamp(24px,4vw,64px)] lg:grid-cols-[1fr_1.2fr]">
           <div>
-            <p className="label text-accent-soft">{s.eyebrow}</p>
-            <h3 className="display mt-5 text-[clamp(40px,4.6vw,80px)]">
+            <h3 className="display text-[clamp(40px,4.6vw,80px)]">
               {s.title.split(', ')[0]}, <em className="text-accent-soft">{s.title.split(', ').slice(1).join(', ')}</em>
             </h3>
             <p className="mt-5 max-w-[40ch] text-[15px] leading-[1.6] text-muted">{s.body}</p>
