@@ -206,7 +206,7 @@ One continuous, slow, perfectly smooth cinematic macro camera move on a motion-c
 ## 14. Druga próba 720p, ujęcie 3 (K2v2 B → K3 B), job 63300c7f
 
 - Model: Kling 4.0, image-to-video, 720p, 5 s, 16:9. Zmiana względem 13: zdanie o gładkiej obrączce bez dziurek.
-- Nie idzie na stronę: K3 B nie przechodzi listy kontrolnej ().
+- Nie idzie na stronę: K3 B nie przechodzi listy kontrolnej (`docs/PIERSCIONEK-WZORZEC.md`).
 
 ```
 One continuous, slow, perfectly smooth cinematic macro camera move on a motion-control rig. The ruby ring stands completely still, upright on its band on the polished black obsidian surface; only the camera moves. Start: a low front view of the whole ring, the full round band resting on the surface with its mirror reflection. The camera glides in toward the left shoulder and rises slightly, rotating gently so the shoulder runs diagonally up through the frame, ending in an extreme macro of the row of tiny pave diamonds leading up to the ruby, which melts into a soft out-of-focus red glow above. The ruby, claws, shoulders and band are one rigid solid object: the band never slides, bends or rotates relative to the stone, and while the surface is in frame the band stays above it with its reflection, never sinking into it. Below the pave the plain band is a smooth, continuous, mirror-polished gold surface on both sides: no holes, no dark dots, no engraving, no extra stones, no seams. The focus pulls smoothly from the ruby to the diamonds; tiny white and rainbow sparkles flicker on the diamonds, a long warm highlight travels along the polished gold. Constant speed, no cuts, no zoom pumping, no shaking, no morphing, no new objects, no text.
@@ -215,7 +215,7 @@ One continuous, slow, perfectly smooth cinematic macro camera move on a motion-c
 ## 15. Edycje K1, K2, K3 z packshotem jako wzorem budowy
 
 - Model: GPT Image 2.6, xhigh, 2k, 16:9, po 2 warianty. Referencje: 1. packshot (a76b913c), 2. K0 A (432926c5, scena nocna).
-- Pliki: , ,  ().
+- Pliki: `film-k1v2-edit-front-high-{a,b}`, `film-k2v3-edit-front-low-{a,b}`, `film-k3v2-edit-pave-shoulder-{a,b}` (`_gpt-image-2-6_xhigh-2k.webp`).
 - Wynik listy kontrolnej: K2 A i K3 A zgodne (wybrane). K1 A i B mają zgodną budowę, ale kamera nie poszła w górę: wyszedł znów widok z przodu, więc K1 do poprawki.
 
 **K1** (jobs 3f536df6, 4b85ce25)
