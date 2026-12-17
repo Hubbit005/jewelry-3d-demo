@@ -29,3 +29,4 @@ Referencje (`image_references`, tryb `omni_reference`): packshot, K0 A, K1v3 A, 
 | 16.12.2026 | Wersja robocza 2: poprawiony prompt (lewitacja, statyczna kamera, obrót 120° z podziałem w czasie) (job dea4a619) | Seedance 2.5, omni_reference | 480p, 16:9 | 18,00 | 36,00 | 194,50 |
 | 16.12.2026 | Klatka startowa: pierścionek unoszący się nad blatem, edycja packshot + K0 (po „tak” Huberta) (job 4c1a8de8) | GPT Image 2.6, xhigh | 2k, 16:9 | 3,50 | 39,50 | 191,00 |
 | 16.12.2026 | Wersja robocza 3: klatka startowa jako `start_image` + te same referencje (job d286b7e4) | Seedance 2.5, omni_reference | 480p, 16:9 | 18,00 | 57,50 | 173,00 |
+| 17.12.2026 | Finał 4K z wersji roboczej 3, ten sam ruch (`draft_job_id` d286b7e4), po „tak” Huberta (job 671800d3) | Seedance 2.5, omni_reference | 4K, 16:9, 6 s | 168,00 | 225,50 | 5,00 |
