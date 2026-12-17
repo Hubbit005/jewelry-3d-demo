@@ -1,18 +1,22 @@
 import {createRemap, type Beat} from './timeRemap';
+import {TURN, timeAtTurn} from './frames';
 import {clamp, easeOutCubic, range} from './math';
 
 /**
  * The pinned flight around the ring. `u` is scroll progress through the
- * section, `t` is film time, 0–1 across the one continuous shot: the ring
- * levitating over the table and turning on a fixed vertical axis
- * (lib/frames.ts). Scrolling turns the ring both ways.
+ * section; the beats map it onto the ring's turn (0–1), which lib/frames.ts
+ * turns into film time `t` (0–1 across the frames). Scrolling turns the
+ * ring both ways.
  */
 
 /**
- * Film time of the three stops: the angles where the ruby, the claws and
- * the pavé read best, picked off the 4K film's contact sheet.
+ * The frames where the ruby, the claws and the pavé read best, picked off
+ * the stabilised frames: the ruby face-on, the double claws in three-quarter
+ * view, the row of pavé turned towards the camera.
  */
-export const STOPS = [0.2, 0.45, 0.75] as const;
+export const STOP_FRAMES = [14, 44, 72] as const;
+/** The same stops, as shares of the turn. */
+export const STOPS = STOP_FRAMES.map((f) => TURN[f]);
 /** How far the turn still advances while a card is open: it slows, it does not freeze. */
 const DWELL = 0.05;
 
@@ -29,7 +33,9 @@ export const BEATS: Beat[] = [
   [1, 1],
 ];
 
-export const REMAP = createRemap(BEATS);
+const TURN_AT = createRemap(BEATS);
+/** Scroll progress → film time. */
+export const REMAP = (u: number) => timeAtTurn(TURN_AT(u));
 export const T_END = 1;
 
 export type CardWindow = {inA: number; inB: number; outA: number; outB: number; side: 'left' | 'right'};

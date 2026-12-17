@@ -1,8 +1,8 @@
 /**
- * Scroll progress (0–1) to camera time through a monotone cubic
- * (Fritsch–Carlson). Flat stretches are the stops where a card is open,
- * steep stretches are the flights between them. Monotone, so the camera
- * never runs backwards while the page scrolls forwards.
+ * Scroll progress (0–1) to the ring's turn through a monotone cubic
+ * (Fritsch–Carlson). Shallow stretches are the stops where a card is open,
+ * steep stretches are the turns between them. Monotone, so the ring
+ * never turns back while the page scrolls forwards.
  */
 
 export type Beat = readonly [u: number, t: number];

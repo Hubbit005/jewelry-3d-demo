@@ -1,10 +1,10 @@
 import {useEffect, useRef} from 'react';
 import {details} from '../content';
-import {FRAME_COUNT, LAST, focalAt, frameUrl, loadFrames, pickFrameSet, type FrameSet} from '../lib/frames';
+import {FOCAL, FRAME_COUNT, LAST, RING, frameUrl, loadFrames, pickFrameSet, type FrameSet} from '../lib/frames';
 import {clamp, pinProgress, range} from '../lib/math';
 import {onFrame} from '../lib/scroll';
 import {stageState} from '../lib/stageState';
-import {CARDS, HERO_OUT, OUTRO_IN, RAIL, REMAP, STOPS, T_END, cardAmount, chapterAt, holdAmount} from '../lib/timeline';
+import {CARDS, HERO_OUT, OUTRO_IN, RAIL, REMAP, STOP_FRAMES, T_END, cardAmount, chapterAt, holdAmount} from '../lib/timeline';
 import {ChapterRail} from './ChapterRail';
 import {DetailCard} from './DetailCard';
 import {HeroCopy} from './HeroCopy';
@@ -13,6 +13,9 @@ import {Outro} from './Outro';
 /** Frames spread across the film that must be decoded before the preloader lifts. */
 const READY_AT = 28;
 const BG = '#0b0908';
+const BG_CLEAR = 'rgba(11, 9, 8, 0)';
+/** Most of the rect the ring may take: height, width. Past that the frame is drawn smaller. */
+const RING_ROOM: [number, number] = [0.55, 0.78];
 
 type Props = {reduced: boolean; onProgress?: (loaded: number) => void};
 
@@ -71,7 +74,7 @@ export function Flight({reduced, onProgress}: Props) {
       frames = new Array(FRAME_COUNT);
       loaded = 0;
       // The hero frame, then every stop and the last frame, so each is there first.
-      const holds = [0, ...STOPS.map((t) => Math.round(t * LAST)), LAST];
+      const holds = [0, ...STOP_FRAMES, LAST];
       if (devFrame >= 0) holds.unshift(devFrame);
       cancel = loadFrames(set, holds, (i, img) => {
         frames[i] = img;
@@ -112,19 +115,49 @@ export function Flight({reduced, onProgress}: Props) {
     ro.observe(canvas);
 
     /**
-     * Cover-fit a frame into a rect, cropping around the jewel rather than the
-     * centre. No zoom on top: the frame set is picked so cover-fit already
-     * lands at or below one frame pixel per device pixel.
+     * Fit a frame into a rect, centred on the ring. Cover-fit wherever the
+     * ring has room; on a narrow rect (a phone, or a phone with a card up)
+     * the frame is drawn smaller instead, so the ring never touches the
+     * edges, and the frame's edges fade into the background. Never larger
+     * than cover-fit: the frame set is picked so cover-fit already lands at
+     * or below one frame pixel per device pixel.
      */
     const draw = (img: HTMLImageElement, rx: number, ry: number, rw: number, rh: number, fx: number, fy: number) => {
       const iw = img.naturalWidth;
       const ih = img.naturalHeight;
-      const s = Math.max(rw / iw, rh / ih);
-      const vw = rw / s;
-      const vh = rh / s;
-      const sx = clamp(fx * iw - vw / 2, 0, iw - vw);
-      const sy = clamp(fy * ih - vh / 2, 0, ih - vh);
-      ctx.drawImage(img, sx, sy, vw, vh, rx, ry, rw, rh);
+      const cover = Math.max(rw / iw, rh / ih);
+      const s = Math.min(cover, (rh * RING_ROOM[0]) / (RING[0] * ih), (rw * RING_ROOM[1]) / (RING[1] * ih));
+      const dw = iw * s;
+      const dh = ih * s;
+      let dx = rx + rw / 2 - fx * dw;
+      let dy = ry + rh / 2 - fy * dh;
+      if (dw >= rw) dx = clamp(dx, rx + rw - dw, rx);
+      if (dh >= rh) dy = clamp(dy, ry + rh - dh, ry);
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(rx, ry, rw, rh);
+      ctx.clip();
+      if (s < cover) {
+        ctx.fillStyle = BG;
+        ctx.fillRect(rx, ry, rw, rh);
+      }
+      ctx.drawImage(img, dx, dy, dw, dh);
+      if (s < cover) {
+        const fade = (x0: number, y0: number, x1: number, y1: number) => {
+          const g = ctx.createLinearGradient(x0, y0, x1, y1);
+          g.addColorStop(0, BG);
+          g.addColorStop(1, BG_CLEAR);
+          ctx.fillStyle = g;
+          ctx.fillRect(Math.min(x0, x1), Math.min(y0, y1), Math.abs(x1 - x0) || dw, Math.abs(y1 - y0) || dh);
+        };
+        const fy0 = dh * 0.1;
+        const fx0 = dw * 0.12;
+        if (dy > ry) fade(dx, dy, dx, dy + fy0);
+        if (dy + dh < ry + rh) fade(dx, dy + dh, dx, dy + dh - fy0);
+        if (dx > rx) fade(dx, dy, dx + fx0, dy);
+        if (dx + dw < rx + rw) fade(dx + dw, dy, dx + dw - fx0, dy);
+      }
+      ctx.restore();
     };
     let lastKey = '';
     let isReady = false;
@@ -264,10 +297,8 @@ export function Flight({reduced, onProgress}: Props) {
           ctx.fillRect(0, 0, W, H);
         }
       }
-      const [fx, fy] = focalAt(stageState.t);
-      // Portrait frames are already centred on the jewel.
-      const focusX = set === 'm' ? 0.5 : fx;
-      draw(img, rx, ry, rw, rh, focusX, fy);
+      // Portrait frames are already centred on the ring.
+      draw(img, rx, ry, rw, rh, set === 'm' ? 0.5 : FOCAL[0], FOCAL[1]);
 
       // Ready once the exact frame is on screen and a first handful has arrived.
       if (!isReady && img === frames[frameIndex] && (loaded >= Math.min(READY_AT, 6) || devFrame >= 0)) {

@@ -1,21 +1,23 @@
-import {FOCAL_STEP, FOCAL_X, FOCAL_Y, FRAME_COUNT} from './frames.gen';
-import {clamp, lerp} from './math';
+import {FOCAL, FRAME_COUNT, RING, TURN} from './frames.gen';
+import {clamp} from './math';
 
 /**
  * The flight runs off a WebP frame sequence rather than a <video>: scrubbing
  * a video means async seeks that drop under fast scrolling, while decoded
  * frames make picking one an array index.
  *
- * Source: one continuous 6 s 4K shot (Seedance 2.5): the ring levitating
- * over the black table, turning on a fixed vertical axis, camera still.
- * Camera time t runs 0–1 across the shot (frame t × LAST). Cut by
- * scripts/frames.py into three sets:
+ * Source: the first 3.2 s of one continuous 4K shot (Seedance 2.5): the ring
+ * levitating over the black table and turning on a vertical axis. After
+ * that the band settles onto the table, so the page never shows it.
+ * scripts/frames.py stabilises the frames (the ring keeps its size, place
+ * and gap above the table in every one) and cuts three sets:
  *   d  1920×1080, landscape screens up to 1920 device px
  *   x  2560×1440, larger or denser landscape screens
  *   m  portrait, phones and portrait tablets
+ * Film time t runs 0–1 across the frames (frame t × LAST).
  */
 
-export {FRAME_COUNT};
+export {FOCAL, FRAME_COUNT, RING, TURN};
 export const LAST = FRAME_COUNT - 1;
 
 export type FrameSet = 'd' | 'x' | 'm';
@@ -41,12 +43,17 @@ export function pickFrameSet(): FrameSet {
 export const frameUrl = (set: FrameSet, i: number) =>
   `${import.meta.env.BASE_URL}frames/${set}/c${String(i + 1).padStart(3, '0')}.webp`;
 
-/** Where the jewel sits in the landscape frame (0–1) at camera time t. */
-export function focalAt(t: number): [number, number] {
-  const f = clamp(t * LAST, 0, LAST) / FOCAL_STEP;
-  const i = Math.min(FOCAL_X.length - 2, Math.floor(f));
-  const k = f - i;
-  return [lerp(FOCAL_X[i], FOCAL_X[i + 1], k), lerp(FOCAL_Y[i], FOCAL_Y[i + 1], k)];
+/**
+ * Film time at which the ring has turned a share `a` (0–1) of its turn.
+ * The film turns slowly at first and faster later; stepping through the
+ * turn rather than through time keeps the rotation even under the scroll.
+ */
+export function timeAtTurn(a: number): number {
+  const x = clamp(a, 0, 1);
+  let i = 0;
+  while (i < LAST - 1 && TURN[i + 1] < x) i++;
+  const span = TURN[i + 1] - TURN[i];
+  return (i + (span > 0 ? clamp((x - TURN[i]) / span) : 0)) / LAST;
 }
 
 /** Priority frames first, then every 32nd, every 16th… so a fast scroller always has a neighbour. */
