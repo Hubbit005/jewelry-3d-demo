@@ -7,7 +7,7 @@ Live: https://hubbit005.github.io/jewelry-3d-demo/
 
 ## What it does
 
-- **Scroll film.** A pinned section scrubs a 481-frame film (four chained 4K shots) as you scroll, from a wide shot to the stone, the claws and the pavé, then back out. Detail cards slide in when the camera settles; the frame narrows so the ring stays in view.
+- **Scroll film.** A pinned section scrubs a 77-frame film (one continuous 4K shot) as you scroll: the ring floats over the table and turns, both ways, with the scroll. The turn slows at three angles, the stone, the claws and the pavé, and a detail card slides in; the frame narrows so the ring stays in view.
 - **Craft.** Campaign frames with copy on alternating sides, a full-bleed candle frame and three macro loops that play only on screen.
 - **Configurator.** A procedural Three.js ring: six stones, four metal options and an engraving drawn live inside the band. The stone is a custom shader that traces light inside its facets.
 - **Day / night.** The switch runs a GLSL wipe from the toggle; the page and the 3D scene change under it.
@@ -24,7 +24,7 @@ npm install
 npm run dev
 ```
 
-`scripts/frames.py` cuts the source shots into the WebP frame sets (`public/frames/d` landscape, `public/frames/m` portrait).
+`scripts/frames.py` stabilises the source shot (the ring keeps its size, place and gap above the table in every frame) and cuts it into the WebP frame sets (`public/frames/d` and `x` landscape, `public/frames/m` portrait). It needs NumPy, SciPy and Pillow.
 
 ## Credits
 

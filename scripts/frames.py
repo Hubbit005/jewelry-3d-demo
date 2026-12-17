@@ -2,34 +2,47 @@
 """
 Cut the film into the frame sets the page scrubs through.
 
-    python3 scripts/frames.py OUT_DIR film.mp4 [GEN_TS]
+    python3 scripts/frames.py film.mp4 OUT_DIR [--last N] [--gen src/lib/frames.gen.ts]
 
-One continuous shot (Seedance 2.5, 4K, 24 fps): the ring levitating over the
-table and turning on a fixed vertical axis, camera still. Writes
+Source: one continuous 4K shot (Seedance 2.5, 24 fps): the ring levitating
+over the table and turning on a vertical axis. Only frames 0..LAST go on the
+page: later in the shot the band settles onto the table.
+
+The shot is not steady. The ring sinks and shrinks a little (top of the ruby
+about 9 % of the frame height lower, the ring about 10 % smaller by frame 76),
+and the gap above the table closes. So, per frame:
+  1. measure the ring: top of the ruby, bottom of the band, centre, gap to
+     the reflection, width (for the turn angle);
+  2. fit smooth curves through the measurements;
+  3. move the reflection down so the gap stays what it is on frame 0 (the
+     table and the red glow stay put, only the gold reflection moves);
+  4. crop and scale so the ring keeps the size and place it has on frame 0.
+     The crop never enlarges beyond MAX_ZOOM, so a 2560 px frame is still made
+     of native 4K pixels.
+
+Writes
   OUT_DIR/d/cNNN.webp   landscape 1920×1080
-  OUT_DIR/x/cNNN.webp   landscape 2560×1440, for screens the `d` set would have to enlarge
-  OUT_DIR/m/cNNN.webp   portrait 864×1872 (9:19.5) for phones, centred on the jewel
-  GEN_TS                frame count and where the jewel sits, for the page
-                        (default src/lib/frames.gen.ts)
-The landscape sets are cropped to exactly 16:9 first, so a frame maps 1:1
-onto a screen of its size. The portrait cut takes the full height of the
-4K frame, so even its 1872 px are a downscale. Qualities were picked on
-100 % crops of the pavé and the ruby's facet edges (see QUALITY).
-The focal track (FOCAL_KEYS) is read off a contact sheet of the shot and
-eased between keys.
+  OUT_DIR/x/cNNN.webp   landscape 2560×1440
+  OUT_DIR/m/cNNN.webp   portrait 864×1872 (9:19.5) for phones, centred on the ring
+  GEN_TS                frame count, where the ring sits, and the turn per frame
+WebP qualities were picked on 100 % crops of the pavé and the ruby's edges.
 """
+import argparse
+import json
 import subprocess
-import sys
 from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 
+import numpy as np
 from PIL import Image
+from scipy import ndimage as ndi
 
 # set: (width, height, WebP quality)
-QUALITY = {'d': (1920, 1080, 82), 'x': (2560, 1440, 80), 'm': (864, 1872, 72)}
-
-# (frame, x, y): where the jewel's centre sits in the landscape frame, 0–1.
-FOCAL_KEYS = [(0, 0.50, 0.42), (144, 0.50, 0.42)]
+QUALITY = {'d': (1920, 1080, 82), 'x': (2560, 1440, 80), 'm': (864, 1872, 74)}
+# 3840 / 2560: past this a 2560 px frame would need more pixels than the 4K source has.
+MAX_ZOOM = 1.5
+# Seen edge-on, the shank is about this wide relative to the ring (for the turn angle).
+SHANK = 0.12
 
 
 def probe(path):
@@ -39,84 +52,243 @@ def probe(path):
     return int(out[0]), int(out[1])
 
 
-def frames(path):
+def decode(path, last):
     w, h = probe(path)
-    p = subprocess.Popen(['ffmpeg', '-v', 'error', '-i', str(path), '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-'],
-                         stdout=subprocess.PIPE)
+    p = subprocess.Popen(['ffmpeg', '-v', 'error', '-i', str(path), '-frames:v', str(last + 1),
+                          '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-'], stdout=subprocess.PIPE)
     size = w * h * 3
+    n = 0
     while True:
         buf = p.stdout.read(size)
         if len(buf) < size:
             break
-        yield w, h, buf
+        yield n, w, h, buf
+        n += 1
     p.wait()
 
 
-def focal(n):
-    """Eased position between the two keys around frame n."""
-    for (f0, x0, y0), (f1, x1, y1) in zip(FOCAL_KEYS, FOCAL_KEYS[1:]):
-        if n <= f1:
-            k = (n - f0) / (f1 - f0)
-            k = k * k * (3 - 2 * k)
-            return x0 + (x1 - x0) * k, y0 + (y1 - y0) * k
-    return FOCAL_KEYS[-1][1:]
+def as_array(w, h, buf):
+    return np.frombuffer(buf, np.uint8).reshape(h, w, 3)
 
 
-def write(job):
-    out, n, w, h, buf, fx = job
-    img = Image.frombuffer('RGB', (w, h), buf, 'raw', 'RGB', 0, 1)
-    # Exactly 16:9, centred.
-    ch = min(h, round(w * 9 / 16))
-    cw = round(ch * 16 / 9)
-    left, top = (w - cw) // 2, (h - ch) // 2
-    land = img.crop((left, top, left + cw, top + ch))
+# ---------------------------------------------------------------- measuring
+
+def gold_mask(a, vmin):
+    r, g, b = a[..., 0], a[..., 1], a[..., 2]
+    v = a.max(-1)
+    return (v > vmin) & (g > r * 0.42) & (g > b * 1.15) & (r >= g * 0.95)
+
+
+def measure(a, h_prev):
+    """Top of the ruby, bottom of the band, the ruby's centre, the first row of
+    the reflection and the ring's width at the middle of the loop, in pixels."""
+    a = a.astype(np.float32) / 255
+    H, W = a.shape[:2]
+    r, g, b = a[..., 0], a[..., 1], a[..., 2]
+    # The ruby is a deep, slightly blue red; the glow on the table is orange-red.
+    red = (r > 0.2) & (g < r * 0.17) & (b >= g)
+    red[:, : int(W * 0.25)] = False
+    red[:, int(W * 0.8):] = False
+    red = ndi.binary_opening(red, iterations=max(1, W // 900))
+    lab, n = ndi.label(red)
+    sizes = ndi.sum(red, lab, range(1, n + 1))
+    objs = ndi.find_objects(lab)
+    _, k = min((objs[k][0].start, k) for k in range(n) if sizes[k] > W * H * 0.0015)
+    ys, xs = objs[k]
+    top, rbot = ys.start, ys.stop - 1
+    cx = (xs.start + xs.stop - 1) / 2
+    rw = xs.stop - xs.start
+
+    gold = gold_mask(a, 0.22)
+    half = int(rw * 1.3)
+    xa, xb = max(0, int(cx) - half), min(W, int(cx) + half)
+    prof = ndi.uniform_filter1d(gold[:, xa:xb].sum(1).astype(float), max(1, H // 360))
+    thr = max(1.5, prof[rbot:int(H * 0.95)].max() * 0.03)
+    # Start well inside the loop: its thin sides in the middle rows are not the gap.
+    y = int(top + 0.75 * (h_prev or 0.45 * H))
+    while y < H - 1 and prof[y] > thr:
+        y += 1
+    bot = y - 1
+    run = max(2, H // 160)  # the reflection is a solid run of rows, not a stray vein
+    while y < H - run and not (prof[y:y + run] > thr).all():
+        y += 1
+    refl = y if y < H - run else None
+
+    # Width across the middle of the loop, for the turn angle.
+    hh = bot - top
+    rows = gold[int(bot - 0.45 * hh):int(bot - 0.35 * hh), max(0, int(cx - 0.75 * hh)):int(cx + 0.75 * hh)]
+    spans = [np.ptp(np.where(row)[0]) for row in rows if row.sum() > 4]
+    width = float(np.median(spans)) if spans else float('nan')
+    return dict(top=int(top), bot=int(bot), cx=float(cx), refl=refl,
+                gap=(refl - bot) if refl is not None else None, width=width)
+
+
+def fit(x, y, deg):
+    """Polynomial through the measurements, with outliers dropped."""
+    x, y = np.asarray(x, float), np.asarray(y, float)
+    keep = np.isfinite(y)
+    for _ in range(3):
+        c = np.polyfit(x[keep], y[keep], deg)
+        res = y - np.polyval(c, x)
+        sd = np.nanstd(res[keep]) + 1e-6
+        keep = np.isfinite(y) & (np.abs(res) < 2.5 * sd)
+    return np.polyval(c, x)
+
+
+def plan(meas, W, H):
+    """Per-frame crop window and reflection shift, from smoothed measurements."""
+    k = np.arange(len(meas))
+    top = fit(k, [m['top'] for m in meas], 3)
+    bot = fit(k, [m['bot'] for m in meas], 3)
+    cx = fit(k, [m['cx'] for m in meas], 2)
+    gap = np.maximum(0, fit(k, [m['gap'] if m['gap'] is not None else np.nan for m in meas], 3))
+    hgt = bot - top
+    cy = (top + bot) / 2
+    s = hgt[0] / hgt  # how much each frame must grow to match frame 0
+
+    # Smallest base zoom that keeps every crop window inside the frame.
+    for z0 in np.arange(1.0, MAX_ZOOM, 0.0025):
+        z = z0 * s
+        lo_y, hi_y = max(H - (H - cy) * z), min(cy * z)
+        lo_x, hi_x = max(W - (W - cx) * z), min(cx * z)
+        if lo_y <= hi_y and lo_x <= hi_x:
+            px, py = (lo_x + hi_x) / 2, (lo_y + hi_y) / 2
+            break
+    else:
+        raise SystemExit('no crop fits inside the frame')
+    z0 *= 1.004
+    zoom = z0 * s
+    if zoom.max() > MAX_ZOOM:
+        raise SystemExit(f'zoom {zoom.max():.3f} would enlarge the 2560 px set')
+
+    # Turn angle from the width of the loop: w = D cos θ + SHANK·D sin θ.
+    width = fit(k, [m['width'] for m in meas], 3) * s
+    ratio = np.clip(width / width[0], 0, 1)
+    th = np.linspace(0, np.pi / 2, 2000)
+    curve = np.cos(th) + SHANK * np.sin(th)
+    peak = int(np.argmax(curve))
+    angle = np.degrees(np.interp(ratio, curve[peak:][::-1], th[peak:][::-1]))
+    angle = np.maximum.accumulate(angle - angle[0])
+
+    frames = []
+    for i in range(len(meas)):
+        frames.append(dict(
+            x=float(cx[i] - px / zoom[i]), y=float(cy[i] - py / zoom[i]),
+            w=float(W / zoom[i]), h=float(H / zoom[i]), zoom=float(zoom[i]),
+            bot=float(bot[i]), cx=float(cx[i]), ring=float(hgt[i]), gap=float(gap[i]),
+            shift=int(round(max(0.0, gap[0] / s[i] - gap[i]))), angle=float(angle[i])))
+    # Ring size as a share of the frame height, for fitting it on narrow screens.
+    ring = [float(hgt[0] * zoom[0] / H), float(width[0] * zoom[0] / H)]
+    return dict(W=W, H=H, focal=[px / W, py / H], ring=ring, gap0=float(gap[0]), ring0=float(hgt[0]),
+                frames=frames)
+
+
+# ---------------------------------------------------------------- rendering
+
+def lower_reflection(a, f):
+    """Move the gold reflection (and the ruby's) down by f['shift'] px. The
+    table under it, with its red glow, stays where it is."""
+    dy = f['shift']
+    if dy <= 0:
+        return a
+    h, g = f['ring'], f['gap']
+    y_b = int(round(f['bot'])) + 2
+    x_a, x_b = max(0, int(f['cx'] - 0.6 * h)), min(a.shape[1], int(f['cx'] + 0.6 * h))
+    reg = a[y_b:, x_a:x_b].astype(np.float32)
+    # The table: a grey opening wipes out the thin bright reflection and keeps
+    # the dark surface and its broad glow. Done at quarter size, then blurred.
+    q = 4
+    op = ndi.grey_opening(reg[::q, ::q], size=(45, 45, 1))
+    op = ndi.gaussian_filter(op, (8, 8, 0))
+    table = np.repeat(np.repeat(op, q, 0), q, 1)[:reg.shape[0], :reg.shape[1]]
+    table = np.minimum(table, reg)
+    detail = reg - table
+    r, g_ = reg[..., 0], reg[..., 1]
+    yy = np.arange(reg.shape[0])[:, None]
+    ruby_zone = yy > (g + 0.35 * h)  # the ruby's reflection, low down in the mirrored ring
+    core = (detail.max(-1) > 14) & ((g_ > r * 0.40) | ruby_zone)
+    core = ndi.binary_opening(core, iterations=2)
+    lab, n = ndi.label(ndi.binary_dilation(core, iterations=20))
+    sizes = ndi.sum(core, lab, range(1, n + 1))
+    keep = np.isin(lab, 1 + np.where(sizes > 0.002 * h * h)[0])  # big blobs only: no stray veins
+    matte = np.clip(ndi.gaussian_filter(keep.astype(np.float32), 16) * 1.6, 0, 1)
+    # Fade the matte in below the band, so no hard top edge travels down with it.
+    ramp = np.clip(yy / max(24.0, 0.8 * g), 0, 1)
+    ramp = ramp * ramp * (3 - 2 * ramp)
+    layer = detail * (matte * ramp)[..., None]
+    moved = np.zeros_like(layer)
+    moved[dy:] = layer[:-dy]
+    out = a.copy()
+    out[y_b:, x_a:x_b] = np.clip(reg - layer + moved, 0, 255).astype(np.uint8)
+    return out
+
+
+def render(job):
+    out, n, w, h, buf, f, fx = job
+    img = Image.fromarray(lower_reflection(as_array(w, h, buf), f))
+    box = (f['x'], f['y'], f['x'] + f['w'], f['y'] + f['h'])
     for s in ('d', 'x'):
         lw, lh, q = QUALITY[s]
-        land.resize((lw, lh), Image.LANCZOS).save(out / s / f'c{n:03d}.webp', 'WEBP', quality=q, method=6)
+        img.resize((lw, lh), Image.LANCZOS, box=box).save(out / s / f'c{n + 1:03d}.webp', 'WEBP', quality=q, method=6)
+    # Portrait: the full height of the window, centred on the ring.
     mw, mh, mq = QUALITY['m']
-    pw = round(h * mw / mh)
-    px = round(min(max(fx * w - pw / 2, 0), w - pw))
-    img.crop((px, 0, px + pw, h)).resize((mw, mh), Image.LANCZOS).save(
-        out / 'm' / f'c{n:03d}.webp', 'WEBP', quality=mq, method=6)
+    pw = f['h'] * mw / mh
+    px = min(max(f['x'] + fx * f['w'] - pw / 2, f['x']), f['x'] + f['w'] - pw)
+    img.resize((mw, mh), Image.LANCZOS, box=(px, f['y'], px + pw, f['y'] + f['h'])).save(
+        out / 'm' / f'c{n + 1:03d}.webp', 'WEBP', quality=mq, method=6)
     return n
 
 
 def main():
-    out = Path(sys.argv[1])
-    film = Path(sys.argv[2])
-    gen = Path(sys.argv[3]) if len(sys.argv) > 3 else Path('src/lib/frames.gen.ts')
+    ap = argparse.ArgumentParser()
+    ap.add_argument('film', type=Path)
+    ap.add_argument('out', type=Path)
+    ap.add_argument('--last', type=int, default=76, help='last frame that goes on the page')
+    ap.add_argument('--gen', type=Path, default=Path('src/lib/frames.gen.ts'))
+    ap.add_argument('--report', type=Path, default=Path('scripts/frames-report.json'))
+    args = ap.parse_args()
+
+    meas, h_prev = [], None
+    for n, w, h, buf in decode(args.film, args.last):
+        m = measure(as_array(w, h, buf), h_prev)
+        h_prev = m['bot'] - m['top']
+        meas.append(m)
+        W, H = w, h
+    p = plan(meas, W, H)
+    args.report.write_text(json.dumps(dict(plan=p, measured=meas), indent=1))
+    fs = p['frames']
+    print(f"frames 0–{len(fs) - 1}: zoom {fs[0]['zoom']:.3f}–{max(f['zoom'] for f in fs):.3f}, "
+          f"gap held at {p['gap0']:.0f} px ({p['gap0'] / p['ring0'] * 100:.1f} % of the ring), "
+          f"turn {fs[-1]['angle']:.0f}°")
+
     for s in QUALITY:
-        (out / s).mkdir(parents=True, exist_ok=True)
-
-    n = 0
-    xs, ys = [], []
-    with ProcessPoolExecutor() as pool:
+        (args.out / s).mkdir(parents=True, exist_ok=True)
+    fx = p['focal'][0]
+    with ProcessPoolExecutor(max_workers=4) as pool:
         pending = []
-        for w, h, buf in frames(film):
-            fx, fy = focal(n)
-            xs.append(fx)
-            ys.append(fy)
-            n += 1
-            pending.append(pool.submit(write, (out, n, w, h, buf, fx)))
-            # Keep memory flat: a 4K frame is 25 MB raw.
-            if len(pending) >= 16:
+        for n, w, h, buf in decode(args.film, args.last):
+            pending.append(pool.submit(render, (args.out, n, w, h, buf, fs[n], fx)))
+            if len(pending) >= 8:  # a 4K frame is 25 MB raw
                 pending.pop(0).result()
-        for p in pending:
-            p.result()
+        for q in pending:
+            q.result()
 
-    # The focal track, every 6th frame, for the page.
-    step = 6
-    idx = list(range(0, n, step))
-    if idx[-1] != n - 1:
-        idx.append(n - 1)
-    fmt = lambda a: ', '.join(f'{a[i]:.3f}' for i in idx)
-    gen.write_text(
-        '// Generated by scripts/frames.py: frame count and where the jewel sits in the landscape frame.\n'
-        f'export const FRAME_COUNT = {n};\n'
-        f'export const FOCAL_STEP = {step};\n'
-        f'export const FOCAL_X = [{fmt(xs)}];\n'
-        f'export const FOCAL_Y = [{fmt(ys)}];\n')
-    print('done', n)
+    # The width of the loop barely changes over the first 10–15°, so the angle
+    # read off it is flat at the start. Half of it, half plain frame order:
+    # strictly rising, and still evens out most of the film's slow start.
+    last = len(fs) - 1
+    turn = [0.5 * f['angle'] / fs[-1]['angle'] + 0.5 * n / last for n, f in enumerate(fs)]
+    args.gen.write_text(
+        '// Generated by scripts/frames.py. The frames are stabilised, so the ring\n'
+        '// sits in the same place and at the same size in every one of them.\n'
+        f'export const FRAME_COUNT = {len(fs)};\n'
+        '/** Centre of the ring in the frame, 0–1. */\n'
+        f'export const FOCAL: [number, number] = [{p["focal"][0]:.4f}, {p["focal"][1]:.4f}];\n'
+        '/** Height and widest width of the ring, as shares of the frame height. */\n'
+        f'export const RING: [number, number] = [{p["ring"][0]:.4f}, {p["ring"][1]:.4f}];\n'
+        f'/** How far the ring has turned at each frame, 0 → 1 (about {fs[-1]["angle"]:.0f}° in all). */\n'
+        f'export const TURN = [{", ".join(f"{v:.4f}" for v in turn)}];\n')
+    print('done', len(fs))
 
 
 if __name__ == '__main__':
