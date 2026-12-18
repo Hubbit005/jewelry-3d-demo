@@ -1,6 +1,6 @@
 import {useEffect, useRef} from 'react';
 import {details} from '../content';
-import {FRAME_COUNT, LAST, RING, canvasDpr, fitFrame, pointOnScreen, frameUrl, loadFrames, pickFrameSet, type FrameSet} from '../lib/frames';
+import {FOCAL, FRAME_COUNT, LAST, RING, canvasDpr, fitFrame, pointOnScreen, frameUrl, loadFrames, pickFrameSet, type FrameSet} from '../lib/frames';
 import {clamp, pinProgress, range} from '../lib/math';
 import {onFrame} from '../lib/scroll';
 import {createStations} from '../lib/stations';
@@ -255,27 +255,37 @@ export function Flight({reduced, onProgress}: Props) {
   }, [reduced, onProgress]);
 
   if (reduced) {
+    // Still: the ring on the centre, the three details as plain blocks below it.
+    const pos = `${(FOCAL[0] * 100).toFixed(1)}% ${(FOCAL[1] * 100).toFixed(1)}%`;
     return (
       <section id="flight" data-theme="night" aria-labelledby="flight-title" className="relative bg-bg text-fg">
         <div className="relative h-svh overflow-hidden">
           <picture>
             <source media="(max-width: 767px), (orientation: portrait)" srcSet={frameUrl('m', 0)} />
             <source media="(min-width: 1921px), (min-height: 1081px), (min-resolution: 1.01dppx)" srcSet={frameUrl('x', 0)} />
-            <img src={frameUrl('d', 0)} alt="" className="absolute inset-0 h-full w-full object-cover" />
+            <img src={frameUrl('d', 0)} alt="" style={{objectPosition: pos}} className="absolute inset-0 h-full w-full object-cover max-md:[object-position:50%_45%]" />
           </picture>
           <HeroCopy />
         </div>
-        <div className="relative z-10 mx-auto grid max-w-[1200px] gap-4 px-5 pb-10 md:grid-cols-3">
+        <div className="page-grid section-y gap-y-12">
           <h2 id="flight-title" className="sr-only">
             The Ember Solitaire in detail
           </h2>
           {details.map((d) => (
-            <article key={d.id} aria-labelledby={`detail-${d.id}`} className="py-6">
-              <p className="label text-muted">{d.eyebrow}</p>
-              <h3 id={`detail-${d.id}`} className="display mt-2 text-[40px]">
+            <article key={d.id} aria-labelledby={`detail-${d.id}`} className="col-span-full md:col-span-4 xl:col-span-4">
+              <p className="label text-accent-soft">{d.eyebrow}</p>
+              <h3 id={`detail-${d.id}`} className="t-h3 display mt-4">
                 {d.title[0]} <em>{d.title[1]}</em>
               </h3>
-              <p className="mt-3 text-muted">{d.body}</p>
+              <p className="t-body mt-4 text-muted">{d.body}</p>
+              <dl className="mt-6 grid grid-cols-3 gap-4 border-t border-line pt-4">
+                {d.specs.map(([k, v]) => (
+                  <div key={k}>
+                    <dt className="label text-muted">{k}</dt>
+                    <dd className="t-small mt-1">{v}</dd>
+                  </div>
+                ))}
+              </dl>
             </article>
           ))}
         </div>
