@@ -231,7 +231,7 @@ function engravingTexture() {
   const pxPerMmU = w / (2 * Math.PI * (R_IN - 0.05));
   const pxPerMmV = h / 1.9;
   const font = `italic 300 ${Math.round(pxPerMmV * 0.95)}px 'Cormorant Garamond', Garamond, serif`;
-  let text = 'N° 001  ·  after dark';
+  let text = 'after dark';
   const draw = () => {
     ctx.fillStyle = '#ffffff';
     ctx.fillRect(0, 0, w, h);

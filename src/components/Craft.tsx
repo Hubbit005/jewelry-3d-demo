@@ -61,8 +61,6 @@ export function Craft({reduced}: {reduced: boolean}) {
               </div>
               <div className={`col-span-12 md:col-span-4 ${flip ? 'md:order-1 md:col-start-2' : 'md:col-start-8'}`}>
                 <p data-reveal className="label flex items-center gap-3 text-muted">
-                  <span className="text-accent-soft">0{i + 1}</span>
-                  <span className="h-px w-8 bg-line" />
                   {s.eyebrow}
                 </p>
                 <h3 data-reveal style={{'--d': '80ms'} as React.CSSProperties} className="display mt-6 text-[clamp(44px,5.6vw,96px)]">

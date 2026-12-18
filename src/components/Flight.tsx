@@ -4,9 +4,7 @@ import {FOCAL, FRAME_COUNT, LAST, RING, frameUrl, loadFrames, pickFrameSet, type
 import {clamp, pinProgress, range} from '../lib/math';
 import {onFrame} from '../lib/scroll';
 import {stageState} from '../lib/stageState';
-import {CARDS, HERO_OUT, OUTRO_IN, RAIL, REMAP, STOP_FRAMES, T_END, cardAmount, chapterAt, holdAmount} from '../lib/timeline';
-import {ChapterRail} from './ChapterRail';
-import {DetailCard} from './DetailCard';
+import {HERO_OUT, OUTRO_IN, REMAP, STOP_FRAMES, T_END} from '../lib/timeline';
 import {HeroCopy} from './HeroCopy';
 import {Outro} from './Outro';
 
@@ -32,14 +30,11 @@ export function Flight({reduced, onProgress}: Props) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const heroRef = useRef<HTMLDivElement>(null);
   const outroRef = useRef<HTMLDivElement>(null);
-  const railRef = useRef<HTMLDivElement>(null);
   const dimRef = useRef<HTMLDivElement>(null);
-  const cardRefs = useRef<(HTMLElement | null)[]>([]);
 
   useEffect(() => {
     if (reduced) {
       stageState.t = 0;
-      stageState.card.e = 0;
       onProgress?.(1);
       (window as unknown as {__ready?: boolean}).__ready = true;
       return;
@@ -164,29 +159,14 @@ export function Flight({reduced, onProgress}: Props) {
 
     let playhead = 0;
     let last = performance.now();
-    const cardE = [-1, -1, -1];
     let heroNodes: HTMLElement[] = [];
     let heroK = -1;
     let outroK = -1;
-    let railState = '';
-
-    const styleCard = (el: HTMLElement, e: number, side: 'left' | 'right', mobile: boolean) => {
-      const off = (1 - e) * 100;
-      el.style.transform = mobile ? `translate3d(0, ${off}%, 0)` : `translate3d(${side === 'left' ? -off : off}%, 0, 0)`;
-      el.style.visibility = e < 0.002 ? 'hidden' : 'visible';
-      el.style.pointerEvents = e > 0.6 ? 'auto' : 'none';
-      el.querySelectorAll<HTMLElement>('[data-k]').forEach((n, i) => {
-        const k = clamp((e - 0.3 - i * 0.06) / 0.45);
-        n.style.opacity = String(k);
-        n.style.transform = `translate3d(0, ${((1 - k) * 22).toFixed(1)}px, 0)`;
-      });
-    };
 
     const tick = (now: number) => {
       const dt = Math.min(0.05, (now - last) / 1000);
       last = now;
       const {p: u, rect} = pinProgress(section);
-      const mobile = window.innerWidth < 768;
 
       // The turn chases the remapped target, never slower than 6 % of the
       // shot per second, faster the further behind it is.
@@ -201,32 +181,6 @@ export function Flight({reduced, onProgress}: Props) {
       stageState.t = clamp(playhead, 0, T_END);
       stageState.u = u;
       const onScreen = rect.bottom > 0 && rect.top < window.innerHeight;
-
-      // Cards
-      let active = -1;
-      let activeE = 0;
-      CARDS.forEach((w, i) => {
-        const e = cardAmount(u, w);
-        if (e !== cardE[i]) {
-          cardE[i] = e;
-          const el = cardRefs.current[i];
-          if (el) styleCard(el, e, w.side, mobile);
-        }
-        if (e > activeE) {
-          activeE = e;
-          active = i;
-        }
-      });
-      const card = stageState.card;
-      card.e = activeE;
-      card.mobile = mobile;
-      if (active >= 0) {
-        const el = cardRefs.current[active];
-        card.side = CARDS[active].side;
-        card.w = el?.offsetWidth ?? 0;
-        card.h = el?.offsetHeight ?? 0;
-        stageState.hold = holdAmount(u, CARDS[active]);
-      }
 
       // Hero type blurs away in a stagger. The blur filter comes off as soon
       // as a line is fully in or fully out, so no layer keeps paying for it.
@@ -258,45 +212,20 @@ export function Flight({reduced, onProgress}: Props) {
         if (dimRef.current) dimRef.current.style.opacity = (ok * 0.55).toFixed(3);
       }
 
-      // Chapter rail
-      const chapter = chapterAt(u);
-      const fill = range(u, RAIL[0] + 0.02, RAIL[1] - 0.02);
-      const rs = `${chapter}|${fill.toFixed(3)}`;
-      if (rs !== railState && railRef.current) {
-        railState = rs;
-        const rail = railRef.current;
-        rail.style.opacity = chapter < 0 ? '0' : '1';
-        rail.style.setProperty('--fill', fill.toFixed(4));
-        rail.querySelectorAll<HTMLElement>('[data-ch]').forEach((n, i) => n.toggleAttribute('data-on', i === chapter));
-      }
-
       // ---- paint ----------------------------------------------------------
       if (!onScreen || !W || !H) return;
       const frameIndex = clamp(Math.round(stageState.t * LAST), 0, FRAME_COUNT - 1);
-      const key = `${frameIndex}|${active}|${activeE.toFixed(4)}|${W}|${H}`;
+      const key = `${frameIndex}|${W}|${H}`;
       if (!dirty && key === lastKey) return;
       const img = nearest(frameIndex);
       if (!img) return;
       lastKey = key;
       dirty = false;
 
-      // The region the film keeps once a card is in.
-      let rx = 0;
-      let ry = 0;
-      let rw = W;
-      let rh = H;
-      if (active >= 0 && activeE > 0) {
-        if (mobile) rh = H - card.h * activeE;
-        else {
-          const cw = card.w * activeE;
-          rw = W - cw;
-          if (CARDS[active].side === 'left') rx = cw;
-        }
-        if (rw < W || rh < H) {
-          ctx.fillStyle = BG;
-          ctx.fillRect(0, 0, W, H);
-        }
-      }
+      const rx = 0;
+      const ry = 0;
+      const rw = W;
+      const rh = H;
       // Portrait frames are already centred on the ring.
       draw(img, rx, ry, rw, rh, set === 'm' ? 0.5 : FOCAL[0], FOCAL[1]);
 
@@ -308,10 +237,7 @@ export function Flight({reduced, onProgress}: Props) {
     };
 
     const off = onFrame(tick, 0);
-    const onResize = () => {
-      cardE.fill(-1);
-      pickSet();
-    };
+    const onResize = () => pickSet();
     window.addEventListener('resize', onResize);
     return () => {
       off();
@@ -337,8 +263,14 @@ export function Flight({reduced, onProgress}: Props) {
           <h2 id="flight-title" className="sr-only">
             The Ember Solitaire in detail
           </h2>
-          {details.map((d, i) => (
-            <DetailCard key={d.id} detail={d} side={CARDS[i].side} still />
+          {details.map((d) => (
+            <article key={d.id} aria-labelledby={`detail-${d.id}`} className="py-6">
+              <p className="label text-muted">{d.eyebrow}</p>
+              <h3 id={`detail-${d.id}`} className="display mt-2 text-[40px]">
+                {d.title[0]} <em>{d.title[1]}</em>
+              </h3>
+              <p className="mt-3 text-muted">{d.body}</p>
+            </article>
           ))}
         </div>
         <Outro still />
@@ -361,17 +293,6 @@ export function Flight({reduced, onProgress}: Props) {
           The Ember Solitaire in detail
         </h2>
         <Outro ref={outroRef} />
-        {details.map((d, i) => (
-          <DetailCard
-            key={d.id}
-            ref={(el) => {
-              cardRefs.current[i] = el;
-            }}
-            detail={d}
-            side={CARDS[i].side}
-          />
-        ))}
-        <ChapterRail ref={railRef} />
       </div>
     </section>
   );

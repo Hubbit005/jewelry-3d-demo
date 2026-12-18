@@ -10,16 +10,12 @@ export const brand = {
 };
 
 export const hero = {
-  eyebrow: 'Noctelle · The Ember collection',
   title: ['Light,', 'kept', 'after dark.'] as const,
-  lede: 'A ruby solitaire in 18k gold, cut to hold its glow when the lights go down.',
   cue: 'Scroll',
 };
 
 export type Detail = {
   id: string;
-  index: string;
-  chapter: string;
   eyebrow: string;
   title: [string, string];
   body: string;
@@ -30,8 +26,6 @@ export type Detail = {
 export const details: Detail[] = [
   {
     id: 'stone',
-    index: '01',
-    chapter: 'Stone',
     eyebrow: 'The stone',
     title: ['Oval', 'ruby'],
     body: 'Fifty-seven facets, cut so light enters through the table and returns through the crown. A deep, slightly cool red that keeps its colour under warm evening light.',
@@ -43,8 +37,6 @@ export const details: Detail[] = [
   },
   {
     id: 'setting',
-    index: '02',
-    chapter: 'Setting',
     eyebrow: 'The setting',
     title: ['Double', 'claws'],
     body: 'Four pairs of claws fold over the girdle and hold the stone without hiding it. Cathedral shoulders lift the head, so light reaches the stone from the side as well.',
@@ -56,8 +48,6 @@ export const details: Detail[] = [
   },
   {
     id: 'pave',
-    index: '03',
-    chapter: 'Pavé',
     eyebrow: 'The shoulders',
     title: ['Pavé', 'shoulders'],
     body: 'A single row of round diamonds runs down each shoulder in fine gold beads, white light beside the red. It stops two thirds of the way, so the band stays plain where it meets the finger.',
@@ -128,7 +118,7 @@ export const configure = {
   /** Fictional prices in euros, by stone. Two-tone adds a little for the second alloy. */
   prices: {ruby: 6400, sapphire: 5900, emerald: 6100, padparadscha: 7200, champagne: 8400, diamond: 11800},
   twoTone: 300,
-  engravingDefault: 'N° 001  ·  after dark',
+  engravingDefault: 'after dark',
   engravingMax: 18,
   cta: 'Add to bag',
 };
