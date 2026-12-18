@@ -3,7 +3,8 @@ import {details} from '../content';
 import {FRAME_COUNT, LAST, canvasDpr, fitFrame, frameUrl, loadFrames, pickFrameSet, type FrameSet} from '../lib/frames';
 import {clamp, pinProgress, range} from '../lib/math';
 import {onFrame} from '../lib/scroll';
-import {HERO_OUT, OUTRO_IN, REMAP, STOP_FRAMES, T_END} from '../lib/timeline';
+import {createStations} from '../lib/stations';
+import {HERO_OUT, OUTRO_IN, REMAP, STATION_COUNT, STATION_FRAMES, STOP_FRAMES, T_END} from '../lib/timeline';
 import {HeroCopy} from './HeroCopy';
 import {Outro} from './Outro';
 
@@ -207,10 +208,34 @@ export function Flight({reduced, onProgress}: Props) {
     };
 
     const off = onFrame(tick, 0);
+
+    // ---- stations ---------------------------------------------------------
+    /** Resolves once every frame of the ride from station a to b is in, or after 1.5 s. */
+    const prepare = (a: number, b: number) =>
+      new Promise<void>((resolve) => {
+        const lo = Math.min(STATION_FRAMES[a], STATION_FRAMES[b]);
+        const hi = Math.max(STATION_FRAMES[a], STATION_FRAMES[b]);
+        const t0 = performance.now();
+        const check = () => {
+          let ok = true;
+          for (let i = lo; i <= hi && ok; i++) ok = Boolean(frames[i]);
+          if (ok || performance.now() - t0 > 1500) resolve();
+          else window.setTimeout(check, 50);
+        };
+        check();
+      });
+    const offStations = createStations({
+      section,
+      count: STATION_COUNT,
+      leave: () => Promise.resolve(),
+      arrive: () => {},
+      prepare,
+    });
     const onResize = () => pickSet();
     window.addEventListener('resize', onResize);
     return () => {
       off();
+      offStations();
       cancel();
       ro.disconnect();
       window.clearTimeout(giveUp);
@@ -249,7 +274,7 @@ export function Flight({reduced, onProgress}: Props) {
   }
 
   return (
-    <section ref={root} id="flight" data-theme="night" aria-labelledby="flight-title" className="relative h-[1000svh] text-fg max-md:h-[900svh]">
+    <section ref={root} id="flight" data-theme="night" aria-labelledby="flight-title" className="relative h-[500svh] text-fg">
       <div className="sticky top-0 h-svh overflow-hidden bg-ink">
         <canvas ref={canvasRef} aria-hidden className="absolute inset-0 h-full w-full" />
         {/* A floor of shadow so the type reads over any frame. */}

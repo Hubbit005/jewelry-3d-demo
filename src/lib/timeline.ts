@@ -1,46 +1,35 @@
-import {createRemap, type Beat} from './timeRemap';
-import {TURN, timeAtTurn} from './frames';
+import {LAST, TURN, timeAtTurn} from './frames';
+import {clamp} from './math';
 
 /**
- * The pinned flight around the ring. `u` is scroll progress through the
- * section; the beats map it onto the ring's turn (0–1), which lib/frames.ts
- * turns into film time `t` (0–1 across the frames). Scrolling turns the
- * ring both ways.
+ * The pinned flight is five stations the ring rides between: the hero, the
+ * ruby, the claws, the pavé, the closing line on the last frame. `u` is
+ * scroll progress through the section; the stations sit at equal steps of
+ * it. Between two stations the ring turns at an even, visible pace (TURN is
+ * measured as visible change), so the frame follows the scroll directly.
  */
 
-/**
- * The frames where the ruby, the claws and the pavé read best, picked off
- * the stabilised frames: the ruby face-on, the double claws in three-quarter
- * view, the row of pavé turned towards the camera.
- */
+/** Frames where the ruby, the claws and the pavé read best. */
 export const STOP_FRAMES = [14, 49, 71] as const;
-/** The same stops, as shares of the turn. */
-export const STOPS = STOP_FRAMES.map((f) => TURN[f]);
-/** How far the turn still advances while a card is open: it slows, it does not freeze. */
-const DWELL = 0.05;
+/** Every station's frame, hero to closing line. */
+export const STATION_FRAMES = [0, ...STOP_FRAMES, LAST] as const;
+export const STATION_COUNT = STATION_FRAMES.length;
+/** Scroll progress of each station: 0, 0.25 … 1. */
+export const stationU = (i: number) => i / (STATION_COUNT - 1);
 
-/**
- * TURN is measured as visible change, so equal scroll turns the ring by an
- * equal amount you can see. Between the stops it turns about six times faster
- * than at them; the film's slow start is already the first stop.
- */
-export const BEATS: Beat[] = [
-  [0, 0],
-  [0.06, 0], // hero holds while its type blurs away
-  [0.1, STOPS[0] - DWELL / 2],
-  [0.24, STOPS[0] + DWELL / 2], // stop 1: ruby
-  [0.37, STOPS[1] - DWELL / 2],
-  [0.5, STOPS[1] + DWELL / 2], // stop 2: claws
-  [0.67, STOPS[2] - DWELL / 2],
-  [0.8, STOPS[2] + DWELL / 2], // stop 3: pavé
-  [0.93, 1], // the rest of the turn under the closing line
-  [1, 1],
-];
+const TURNS = STATION_FRAMES.map((f) => TURN[f]);
 
-const TURN_AT = createRemap(BEATS);
+/** Scroll progress → share of the turn, linear between stations. */
+function turnAt(u: number) {
+  const x = clamp(u) * (STATION_COUNT - 1);
+  const i = Math.min(STATION_COUNT - 2, Math.floor(x));
+  return TURNS[i] + (TURNS[i + 1] - TURNS[i]) * (x - i);
+}
+
 /** Scroll progress → film time. */
-export const REMAP = (u: number) => timeAtTurn(TURN_AT(u));
+export const REMAP = (u: number) => timeAtTurn(turnAt(u));
 export const T_END = 1;
 
-export const HERO_OUT: [number, number] = [0.008, 0.07];
-export const OUTRO_IN: [number, number] = [0.92, 0.97];
+/** The hero type leaves during the first ride; the closing line comes in during the last. */
+export const HERO_OUT: [number, number] = [0, 0.14];
+export const OUTRO_IN: [number, number] = [0.84, 1];
