@@ -41,11 +41,11 @@ export function Preloader({progress}: {progress: number}) {
       className={`fixed inset-0 z-[90] grid place-items-center bg-ink text-ivory transition-transform duration-[1100ms] ease-[var(--ease-drawer)] ${leaving ? '-translate-y-full' : ''}`}
     >
       <div className={`flex flex-col items-center transition-opacity duration-500 ${leaving ? 'opacity-0' : ''}`}>
-        <p className="display text-[clamp(44px,6vw,88px)]">{brand.name}</p>
+        <p className="t-h2 display">{brand.name}</p>
         <span className="relative mt-6 block h-px w-[min(220px,50vw)] overflow-hidden bg-ivory/15" role="progressbar" aria-label="Loading" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(progress * 100)}>
           <span ref={fill} className="absolute inset-0 origin-left scale-x-0 bg-ruby transition-transform duration-300" />
         </span>
-        <p className="label mt-5 text-ivory/50">The {brand.collection} collection</p>
+        <p className="label mt-6 text-ivory/50">The {brand.collection} collection</p>
       </div>
     </div>
   );

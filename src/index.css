@@ -104,15 +104,30 @@
     --gg: 24px;
   }
 }
+@layer components {
 /* Side margin that also keeps the content within --gmax. */
 .page-x {
   padding-inline: max(var(--gm), calc((100% - var(--gmax)) / 2));
+}
+/* Vertical rhythm between sections. */
+:root {
+  --sy: clamp(96px, 14vh, 192px);
+}
+.section-y {
+  padding-block: var(--sy);
+}
+.section-top {
+  padding-top: var(--sy);
+}
+.section-bottom {
+  padding-bottom: var(--sy);
 }
 .page-grid {
   display: grid;
   grid-template-columns: repeat(var(--gc), minmax(0, 1fr));
   column-gap: var(--gg);
   padding-inline: max(var(--gm), calc((100% - var(--gmax)) / 2));
+}
 }
 
 /* ---- Lenis --------------------------------------------------------------- */
@@ -155,6 +170,7 @@ body {
   border-radius: 2px;
 }
 
+@layer components {
 /* Cormorant at display sizes: light, tight, long italics. */
 .display {
   font-family: var(--font-display);
@@ -175,7 +191,9 @@ body {
   text-transform: uppercase;
   font-weight: 300;
 }
+}
 
+@layer components {
 /* ---- Type scale: the only sizes on the page ------------------------------ */
 .t-hero {
   font-size: clamp(72px, 11vw, 200px);
@@ -202,6 +220,7 @@ body {
   .t-body {
     font-size: 15px;
   }
+}
 }
 
 /* ---- One-shot entrances -------------------------------------------------- */

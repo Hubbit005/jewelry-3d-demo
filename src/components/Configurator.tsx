@@ -124,17 +124,19 @@ export function Configurator({reduced}: {reduced: boolean}) {
       ref={section}
       id="configure"
       aria-labelledby="configure-title"
-      className="relative z-10 bg-bg text-fg xl:h-[100svh] xl:min-h-[760px] xl:overflow-hidden"
+      className="relative z-10 flex flex-col bg-bg text-fg xl:block xl:h-[100svh] xl:min-h-[760px] xl:overflow-hidden"
     >
-      <header className={`relative z-10 px-[6vw] transition-opacity duration-500 ${inside ? 'xl:opacity-15' : ''} pt-[clamp(88px,13svh,128px)] xl:pointer-events-none xl:absolute xl:top-[clamp(72px,12svh,128px)] xl:left-[6vw] xl:p-0`}>
-        <p className="label text-accent-soft">{configure.eyebrow}</p>
-        <h2 id="configure-title" className="display mt-5 text-[clamp(48px,5.6vw,112px)]">
-          {t1} <em className="text-accent-soft">{t2}</em>
-        </h2>
-        <p className="mt-5 max-w-[34ch] text-[15px] leading-[1.6] text-muted max-xl:hidden">{configure.lede}</p>
-      </header>
+      <div className="page-grid section-top relative z-10 order-1 xl:pointer-events-none xl:absolute xl:inset-x-0 xl:top-0 xl:pt-32">
+        <header className={`col-span-full transition-opacity duration-500 xl:col-span-4 ${inside ? 'xl:opacity-15' : ''}`}>
+          <p className="label text-accent-soft">{configure.eyebrow}</p>
+          <h2 id="configure-title" className="t-h2 display mt-6">
+            {t1} <em className="text-accent-soft">{t2}</em>
+          </h2>
+          <p className="t-body mt-6 text-muted max-xl:hidden">{configure.lede}</p>
+        </header>
+      </div>
       {/* Ring */}
-      <div className="relative -mt-4 h-[60svh] min-h-[400px] xl:absolute xl:inset-0 xl:mt-0 xl:h-auto">
+      <div className="relative order-2 -mt-4 h-[60svh] min-h-[400px] xl:absolute xl:inset-0 xl:mt-0 xl:h-auto">
         <canvas
           ref={canvasRef}
           aria-hidden
@@ -149,24 +151,25 @@ export function Configurator({reduced}: {reduced: boolean}) {
         {/* The stone's name, large, behind the controls */}
         <div
           aria-hidden
-          className={`pointer-events-none absolute bottom-[6svh] left-[6vw] transition-opacity duration-500 max-xl:bottom-4 ${inside ? 'xl:opacity-0' : ''}`}
+          className={`pointer-events-none absolute bottom-16 left-[max(var(--gm),calc((100%-var(--gmax))/2))] transition-opacity duration-500 max-xl:bottom-4 ${inside ? 'xl:opacity-0' : ''}`}
         >
-          <p key={stone} className="display animate-[name-in_0.9s_var(--ease-silk)_both] text-[clamp(56px,10vw,190px)] text-fg/90 italic max-xl:text-[min(16vw,120px)]">
+          <p key={stone} className="t-hero display animate-[name-in_0.9s_var(--ease-silk)_both] text-fg/90 italic">
             {stone === 'diamond' ? 'Diamond' : STONES[stone].label.split(' ')[0]}
           </p>
         </div>
       </div>
 
 
+      <div className="page-grid section-bottom relative order-3 xl:pointer-events-none xl:absolute xl:inset-0 xl:items-center xl:pb-0">
       <form
         ref={panelRef}
         onSubmit={(e) => {
           e.preventDefault();
           add();
         }}
-        className="relative mx-auto max-w-[760px] px-[6vw] pt-10 pb-24 xl:absolute xl:mx-0 xl:max-w-none xl:top-1/2 xl:right-[4vw] xl:w-[420px] xl:-translate-y-1/2 xl:rounded-[4px] xl:border xl:border-line xl:bg-bg/55 xl:p-8 xl:backdrop-blur-md"
+        className="relative col-span-full pt-12 md:col-span-6 md:col-start-2 xl:pointer-events-auto xl:col-span-4 xl:col-start-9 xl:border xl:border-line xl:bg-bg/55 xl:p-8 xl:backdrop-blur-md"
       >
-        <p className="mb-8 text-[15px] leading-[1.6] text-muted xl:hidden">{configure.lede}</p>
+        <p className="t-body mb-8 text-muted xl:hidden">{configure.lede}</p>
 
         <fieldset>
           <legend className="label flex w-full justify-between text-muted">
@@ -199,7 +202,7 @@ export function Configurator({reduced}: {reduced: boolean}) {
           </div>
         </fieldset>
 
-        <fieldset className="mt-9">
+        <fieldset className="mt-8">
           <legend className="label flex w-full justify-between text-muted">
             <span>Metal</span>
             <span className="text-fg">{METALS[metal].label}</span>
@@ -215,7 +218,7 @@ export function Configurator({reduced}: {reduced: boolean}) {
                   onChange={() => setMetal(id)}
                   className="peer sr-only"
                 />
-                <span className="flex items-center gap-3 rounded-full border border-line px-4 py-2.5 text-[13px] transition-colors duration-300 peer-checked:border-fg peer-checked:bg-fg/5 peer-focus-visible:outline peer-focus-visible:outline-[1.5px] peer-focus-visible:outline-offset-3 peer-focus-visible:outline-accent-soft hover:border-fg/50">
+                <span className="flex items-center gap-3 rounded-full border border-line t-small px-4 py-3 transition-colors duration-300 peer-checked:border-fg peer-checked:bg-fg/5 peer-focus-visible:outline peer-focus-visible:outline-[1.5px] peer-focus-visible:outline-offset-3 peer-focus-visible:outline-accent-soft hover:border-fg/50">
                   <span
                     aria-hidden
                     className="block size-4 shrink-0 rounded-full"
@@ -230,7 +233,7 @@ export function Configurator({reduced}: {reduced: boolean}) {
           </div>
         </fieldset>
 
-        <div className="mt-9">
+        <div className="mt-8">
           <label htmlFor="engraving" className="label flex justify-between text-muted">
             <span>Engraving</span>
             <span aria-hidden>
@@ -254,17 +257,17 @@ export function Configurator({reduced}: {reduced: boolean}) {
               setInside(false);
               stageRef.current?.setView('ring');
             }}
-            className="mt-3 w-full border-b border-line bg-transparent pb-2 font-display text-[26px] italic outline-none placeholder:text-muted/60 focus:border-fg"
+            className="mt-3 w-full border-b border-line bg-transparent t-h3 pb-2 font-display italic outline-none placeholder:text-muted/60 focus:border-fg"
           />
-          <p id="engraving-hint" className="mt-2 text-[13px] text-muted">
+          <p id="engraving-hint" className="t-small mt-2 text-muted">
             Inside the band. The view turns to show it while you type.
           </p>
         </div>
 
-        <div className="mt-10 flex items-end justify-between border-t border-line pt-5">
+        <div className="mt-12 flex items-end justify-between border-t border-line pt-6">
           <div>
             <p className="label text-muted">{configure.piece}</p>
-            <p aria-live="polite" className="mt-2 text-[14px] text-fg">
+            <p aria-live="polite" className="t-small mt-2 text-fg">
               <span className="sr-only">{summary}. </span>
               {formatPrice(price)}
             </p>
@@ -280,11 +283,12 @@ export function Configurator({reduced}: {reduced: boolean}) {
         </div>
         <button
           type="submit"
-          className="glint mt-5 w-full rounded-full bg-fg py-4 text-[14px] font-medium tracking-wide text-bg transition-transform duration-300 hover:scale-[1.01] active:scale-[0.99]"
+          className="glint t-small mt-6 w-full rounded-full bg-fg py-4 font-medium tracking-wide text-bg transition-transform duration-300 hover:scale-[1.01] active:scale-[0.99]"
         >
           {configure.cta} · {formatPrice(price)}
         </button>
       </form>
+      </div>
     </section>
   );
 }

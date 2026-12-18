@@ -40,11 +40,11 @@ export function Nav() {
   };
   return (
     <header ref={ref} className="fixed inset-x-0 top-0 z-50 mix-blend-difference transition-transform duration-500 ease-[var(--ease-silk)]">
-      <nav aria-label="Main" className="flex items-center justify-between px-[6vw] py-5 text-[#efe8df] max-md:px-5">
-        <a href="#top" onClick={(e) => go(e, '#top')} className="display text-[26px] tracking-[0.02em]">
+      <nav aria-label="Main" className="page-grid items-center py-6 text-[#efe8df]">
+        <a href="#top" onClick={(e) => go(e, '#top')} className="display col-span-2 justify-self-start text-[32px] tracking-[0.02em]">
           {brand.name}
         </a>
-        <ul className="label flex gap-8 max-md:hidden">
+        <ul className="label col-span-4 col-start-3 flex justify-center gap-8 max-md:hidden xl:col-span-6 xl:col-start-4">
           {LINKS.map(([label, hash]) => (
             <li key={hash}>
               <a href={hash} onClick={(e) => go(e, hash)} className="opacity-75 transition-opacity hover:opacity-100">
@@ -53,7 +53,7 @@ export function Nav() {
             </li>
           ))}
         </ul>
-        <div className="flex items-center gap-6 max-md:gap-4">
+        <div className="flex items-center justify-self-end [grid-column:span_2/-1] gap-6 max-md:gap-4">
           <button
             type="button"
             onClick={(e) => {

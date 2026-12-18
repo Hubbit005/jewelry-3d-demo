@@ -10,24 +10,19 @@ export function HeroCopy({ref}: {ref?: Ref<HTMLDivElement>}) {
   const [first, second, third] = hero.title;
   return (
     <div ref={ref} className="pointer-events-none absolute inset-0 z-10">
-      <h1 className="display text-fg">
-        <span
-          data-out
-          className="absolute top-[22svh] left-[6vw] block text-[clamp(64px,11.5vw,210px)] max-md:top-[19svh] max-md:text-[19vw]"
-        >
+      <h1 className="t-hero display page-grid absolute inset-0 grid-rows-[1fr] text-fg">
+        <span data-out className="col-span-full row-start-1 self-start pt-[22svh] max-md:pt-[19svh]">
           {first}{' '}
           <span className="block pl-[0.9em] max-md:pl-[0.6em]">{second}</span>{' '}
         </span>
-        <span
-          data-out
-          className="absolute right-[5vw] bottom-[17svh] block text-right text-[clamp(64px,11.5vw,210px)] max-md:bottom-[23svh] max-md:text-[19vw]"
-        >
+        <span data-out className="col-span-full row-start-1 self-end justify-self-end pb-[17svh] text-right max-md:pb-[23svh]">
           <em className="text-accent-soft">{third}</em>
         </span>
       </h1>
+      {/* Scroll cue, upright, centred in the right margin. */}
       <div
         data-out
-        className="label absolute right-[6vw] bottom-[clamp(28px,7svh,64px)] flex items-center gap-3 text-muted max-md:hidden"
+        className="label absolute right-[calc(max(var(--gm),(100%-var(--gmax))/2)/2)] bottom-16 flex translate-x-1/2 flex-col items-center gap-3 text-muted [writing-mode:vertical-rl] max-md:hidden"
       >
         {hero.cue}
         <span className="relative block h-10 w-px overflow-hidden bg-line">

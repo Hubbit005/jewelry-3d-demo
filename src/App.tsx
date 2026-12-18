@@ -5,6 +5,7 @@ import {Configurator} from './components/Configurator';
 import {Craft} from './components/Craft';
 import {Flight} from './components/Flight';
 import {Footer} from './components/Footer';
+import {GridOverlay} from './components/GridOverlay';
 import {Nav} from './components/Nav';
 import {Preloader} from './components/Preloader';
 import {useReducedMotion} from './hooks/useReducedMotion';
@@ -32,6 +33,7 @@ export default function App() {
       <BagDrawer />
       {!reduced && <Preloader progress={progress} />}
       <div className="grain" aria-hidden />
+      {import.meta.env.DEV && <GridOverlay />}
     </>
   );
 }
