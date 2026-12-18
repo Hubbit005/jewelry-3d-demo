@@ -1,12 +1,13 @@
 import {useEffect, useRef} from 'react';
 import {details} from '../content';
-import {FRAME_COUNT, LAST, canvasDpr, fitFrame, frameUrl, loadFrames, pickFrameSet, type FrameSet} from '../lib/frames';
+import {FRAME_COUNT, LAST, RING, canvasDpr, fitFrame, pointOnScreen, frameUrl, loadFrames, pickFrameSet, type FrameSet} from '../lib/frames';
 import {clamp, pinProgress, range} from '../lib/math';
 import {onFrame} from '../lib/scroll';
 import {createStations} from '../lib/stations';
 import {HERO_OUT, OUTRO_IN, REMAP, STATION_COUNT, STATION_FRAMES, STOP_FRAMES, T_END} from '../lib/timeline';
 import {HeroCopy} from './HeroCopy';
 import {Outro} from './Outro';
+import {Explainer, createExplainer} from './Explainer';
 
 /** Frames spread across the film that must be decoded before the preloader lifts. */
 const READY_AT = 28;
@@ -29,6 +30,7 @@ export function Flight({reduced, onProgress}: Props) {
   const heroRef = useRef<HTMLDivElement>(null);
   const outroRef = useRef<HTMLDivElement>(null);
   const dimRef = useRef<HTMLDivElement>(null);
+  const explainRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     if (reduced) {
@@ -224,18 +226,36 @@ export function Flight({reduced, onProgress}: Props) {
         };
         check();
       });
+    const explainer = createExplainer(explainRef.current!);
+    /** The detail of station `s` on screen, and the ring's left and right edge. */
+    const target = (s: number) => {
+      const f = fitFrame(set!, W, H);
+      const half = (RING[1] * f.dh) / 2;
+      return [pointOnScreen(set!, f, details[s - 1].point), [W / 2 - half, W / 2 + half]] as [[number, number], [number, number]];
+    };
+    let open = -1;
     const offStations = createStations({
       section,
       count: STATION_COUNT,
-      leave: () => Promise.resolve(),
-      arrive: () => {},
+      leave: () => {
+        open = -1;
+        return explainer.hide();
+      },
+      arrive: (s) => {
+        if (s < 1 || s > details.length || !W) return;
+        open = s;
+        explainer.show(s - 1, ...target(s));
+      },
       prepare,
     });
+    const reflow = () => requestAnimationFrame(() => open > 0 && explainer.place(open - 1, ...target(open)));
+    window.addEventListener('resize', reflow);
     const onResize = () => pickSet();
     window.addEventListener('resize', onResize);
     return () => {
       off();
       offStations();
+      window.removeEventListener('resize', reflow);
       cancel();
       ro.disconnect();
       window.clearTimeout(giveUp);
@@ -288,6 +308,7 @@ export function Flight({reduced, onProgress}: Props) {
           The Ember Solitaire in detail
         </h2>
         <Outro ref={outroRef} />
+        <Explainer ref={explainRef} />
       </div>
     </section>
   );

@@ -25,8 +25,12 @@ export type FrameSet = 'd' | 'x' | 'm';
 /** Native size of each set. The canvas never asks a frame for more than this. */
 export const SET_SIZE: Record<FrameSet, [number, number]> = {d: [1920, 1080], x: [2560, 1440], m: [864, 1872]};
 
-/** Most of the screen the ring may take: height, width. Past that the frame is drawn smaller. */
+/**
+ * Most of the screen the ring may take: height, width. Past that the frame is
+ * drawn smaller. Portrait screens keep the lower third free for the explainer.
+ */
 const RING_ROOM: [number, number] = [0.55, 0.78];
+const RING_ROOM_PORTRAIT = 0.42;
 
 /** Width of the portrait cut as a share of the landscape frame (see scripts/frames.py). */
 const PORTRAIT_SHARE = (SET_SIZE.m[0] / SET_SIZE.m[1]) * (SET_SIZE.d[1] / SET_SIZE.d[0]);
@@ -46,7 +50,8 @@ export function fitFrame(set: FrameSet, W: number, H: number): Fit {
   const [iw, ih] = SET_SIZE[set];
   const [fx, fy] = focalOf(set);
   const cover = Math.max(W / (2 * Math.min(fx, 1 - fx) * iw), H / (2 * Math.min(fy, 1 - fy) * ih));
-  const s = Math.min(cover, (H * RING_ROOM[0]) / (RING[0] * ih), (W * RING_ROOM[1]) / (RING[1] * ih));
+  const roomH = H > W ? RING_ROOM_PORTRAIT : RING_ROOM[0];
+  const s = Math.min(cover, (H * roomH) / (RING[0] * ih), (W * RING_ROOM[1]) / (RING[1] * ih));
   const dw = iw * s;
   const dh = ih * s;
   return {s, dw, dh, dx: W / 2 - fx * dw, dy: H / 2 - fy * dh, covers: s >= cover - 1e-6};

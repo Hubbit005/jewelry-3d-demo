@@ -17,6 +17,8 @@ export const hero = {
 export type Detail = {
   id: string;
   eyebrow: string;
+  /** Where the pointer lands on the station frame: share of the landscape frame, x and y. */
+  point: readonly [number, number];
   title: [string, string];
   body: string;
   specs: [string, string][];
@@ -27,6 +29,7 @@ export const details: Detail[] = [
   {
     id: 'stone',
     eyebrow: 'The stone',
+    point: [0.423, 0.243], // left edge of the ruby, frame 14
     title: ['Oval', 'ruby'],
     body: 'Fifty-seven facets, cut so light enters through the table and returns through the crown. A deep, slightly cool red that keeps its colour under warm evening light.',
     specs: [
@@ -38,6 +41,7 @@ export const details: Detail[] = [
   {
     id: 'setting',
     eyebrow: 'The setting',
+    point: [0.535, 0.24], // right pair of claws, frame 49
     title: ['Double', 'claws'],
     body: 'Four pairs of claws fold over the girdle and hold the stone without hiding it. Cathedral shoulders lift the head, so light reaches the stone from the side as well.',
     specs: [
@@ -49,6 +53,7 @@ export const details: Detail[] = [
   {
     id: 'pave',
     eyebrow: 'The shoulders',
+    point: [0.508, 0.437], // row of pavé on the near shoulder, frame 71
     title: ['Pavé', 'shoulders'],
     body: 'A single row of round diamonds runs down each shoulder in fine gold beads, white light beside the red. It stops two thirds of the way, so the band stays plain where it meets the finger.',
     specs: [
