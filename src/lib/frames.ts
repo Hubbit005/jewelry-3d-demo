@@ -25,19 +25,55 @@ export type FrameSet = 'd' | 'x' | 'm';
 /** Native size of each set. The canvas never asks a frame for more than this. */
 export const SET_SIZE: Record<FrameSet, [number, number]> = {d: [1920, 1080], x: [2560, 1440], m: [864, 1872]};
 
+/** Most of the screen the ring may take: height, width. Past that the frame is drawn smaller. */
+const RING_ROOM: [number, number] = [0.55, 0.78];
+
+/** Width of the portrait cut as a share of the landscape frame (see scripts/frames.py). */
+const PORTRAIT_SHARE = (SET_SIZE.m[0] / SET_SIZE.m[1]) * (SET_SIZE.d[1] / SET_SIZE.d[0]);
+
+/** Centre of the ring in a set's frames, 0–1. The portrait cut is centred on it. */
+export const focalOf = (set: FrameSet): [number, number] => (set === 'm' ? [0.5, FOCAL[1]] : FOCAL);
+
+export type Fit = {s: number; dx: number; dy: number; dw: number; dh: number; covers: boolean};
+
 /**
- * The smallest set that covers the canvas at one frame pixel per device
- * pixel. Portrait screens take the portrait cut. DPR is capped at 2, as the
- * canvas is.
+ * Where a frame of `set` lands on a W × H screen: the ring's centre on the
+ * screen's centre, always. The frame grows past cover-fit as far as that
+ * takes to keep its edges off screen; on a narrow screen it shrinks instead,
+ * so the ring never takes more than RING_ROOM, and its edges fade out.
+ */
+export function fitFrame(set: FrameSet, W: number, H: number): Fit {
+  const [iw, ih] = SET_SIZE[set];
+  const [fx, fy] = focalOf(set);
+  const cover = Math.max(W / (2 * Math.min(fx, 1 - fx) * iw), H / (2 * Math.min(fy, 1 - fy) * ih));
+  const s = Math.min(cover, (H * RING_ROOM[0]) / (RING[0] * ih), (W * RING_ROOM[1]) / (RING[1] * ih));
+  const dw = iw * s;
+  const dh = ih * s;
+  return {s, dw, dh, dx: W / 2 - fx * dw, dy: H / 2 - fy * dh, covers: s >= cover - 1e-6};
+}
+
+/**
+ * A point given as a share of the landscape frame, on screen. The same
+ * numbers draw() uses, so a pointer aimed here lands on the detail at any size.
+ */
+export function pointOnScreen(set: FrameSet, fit: Fit, [x, y]: readonly [number, number]): [number, number] {
+  const fx = set === 'm' ? (x - (FOCAL[0] - PORTRAIT_SHARE / 2)) / PORTRAIT_SHARE : x;
+  return [fit.dx + fx * fit.dw, fit.dy + y * fit.dh];
+}
+
+/** Device pixel ratio the canvas draws at: 1.5 at most on a desktop, 1.25 on a phone. */
+export const canvasDpr = () => Math.min(window.innerWidth < 768 ? 1.25 : 1.5, window.devicePixelRatio || 1);
+
+/**
+ * The smallest set that covers the screen at one frame pixel per device
+ * pixel, once the frame is scaled to keep the ring centred. Portrait screens
+ * take the portrait cut.
  */
 export function pickFrameSet(): FrameSet {
   const w = window.innerWidth;
   const h = window.innerHeight;
   if (w < 768 || h > w) return 'm';
-  const dpr = Math.min(2, window.devicePixelRatio || 1);
-  const [dw, dh] = SET_SIZE.d;
-  // Cover-fit scale the `d` set would need on this screen.
-  return Math.max((w * dpr) / dw, (h * dpr) / dh) > 1.001 ? 'x' : 'd';
+  return fitFrame('d', w, h).s * canvasDpr() > 1.001 ? 'x' : 'd';
 }
 
 export const frameUrl = (set: FrameSet, i: number) =>

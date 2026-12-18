@@ -1,9 +1,8 @@
 import {useEffect, useRef} from 'react';
 import {details} from '../content';
-import {FOCAL, FRAME_COUNT, LAST, RING, frameUrl, loadFrames, pickFrameSet, type FrameSet} from '../lib/frames';
+import {FRAME_COUNT, LAST, canvasDpr, fitFrame, frameUrl, loadFrames, pickFrameSet, type FrameSet} from '../lib/frames';
 import {clamp, pinProgress, range} from '../lib/math';
 import {onFrame} from '../lib/scroll';
-import {stageState} from '../lib/stageState';
 import {HERO_OUT, OUTRO_IN, REMAP, STOP_FRAMES, T_END} from '../lib/timeline';
 import {HeroCopy} from './HeroCopy';
 import {Outro} from './Outro';
@@ -12,8 +11,6 @@ import {Outro} from './Outro';
 const READY_AT = 28;
 const BG = '#0b0908';
 const BG_CLEAR = 'rgba(11, 9, 8, 0)';
-/** Most of the rect the ring may take: height, width. Past that the frame is drawn smaller. */
-const RING_ROOM: [number, number] = [0.55, 0.78];
 
 type Props = {reduced: boolean; onProgress?: (loaded: number) => void};
 
@@ -34,7 +31,6 @@ export function Flight({reduced, onProgress}: Props) {
 
   useEffect(() => {
     if (reduced) {
-      stageState.t = 0;
       onProgress?.(1);
       (window as unknown as {__ready?: boolean}).__ready = true;
       return;
@@ -45,12 +41,13 @@ export function Flight({reduced, onProgress}: Props) {
 
     // Dev only: `?u=0.3` opens the page at that point of the flight, for screenshots.
     let devFrame = -1;
+    let snap = false;
     if (import.meta.env.DEV) {
       const u = Number(new URLSearchParams(location.search).get('u'));
       if (u > 0) {
         const span = section.offsetHeight - window.innerHeight;
         window.scrollTo({top: section.offsetTop + u * span, behavior: 'instant'});
-        stageState.snap = true;
+        snap = true;
         devFrame = Math.round(REMAP(u) * LAST);
       }
     }
@@ -94,7 +91,7 @@ export function Flight({reduced, onProgress}: Props) {
     let W = 0;
     let H = 0;
     const resize = () => {
-      const dpr = Math.min(2, window.devicePixelRatio || 1);
+      const dpr = canvasDpr();
       W = canvas.clientWidth;
       H = canvas.clientHeight;
       canvas.width = Math.round(W * dpr);
@@ -109,50 +106,29 @@ export function Flight({reduced, onProgress}: Props) {
     const ro = new ResizeObserver(resize);
     ro.observe(canvas);
 
-    /**
-     * Fit a frame into a rect, centred on the ring. Cover-fit wherever the
-     * ring has room; on a narrow rect (a phone, or a phone with a card up)
-     * the frame is drawn smaller instead, so the ring never touches the
-     * edges, and the frame's edges fade into the background. Never larger
-     * than cover-fit: the frame set is picked so cover-fit already lands at
-     * or below one frame pixel per device pixel.
-     */
-    const draw = (img: HTMLImageElement, rx: number, ry: number, rw: number, rh: number, fx: number, fy: number) => {
-      const iw = img.naturalWidth;
-      const ih = img.naturalHeight;
-      const cover = Math.max(rw / iw, rh / ih);
-      const s = Math.min(cover, (rh * RING_ROOM[0]) / (RING[0] * ih), (rw * RING_ROOM[1]) / (RING[1] * ih));
-      const dw = iw * s;
-      const dh = ih * s;
-      let dx = rx + rw / 2 - fx * dw;
-      let dy = ry + rh / 2 - fy * dh;
-      if (dw >= rw) dx = clamp(dx, rx + rw - dw, rx);
-      if (dh >= rh) dy = clamp(dy, ry + rh - dh, ry);
-      ctx.save();
-      ctx.beginPath();
-      ctx.rect(rx, ry, rw, rh);
-      ctx.clip();
-      if (s < cover) {
+    /** Paints a frame over the whole canvas, the ring on the centre. */
+    const draw = (img: HTMLImageElement) => {
+      const f = fitFrame(set!, W, H);
+      const {dx, dy, dw, dh} = f;
+      if (!f.covers) {
         ctx.fillStyle = BG;
-        ctx.fillRect(rx, ry, rw, rh);
+        ctx.fillRect(0, 0, W, H);
       }
       ctx.drawImage(img, dx, dy, dw, dh);
-      if (s < cover) {
-        const fade = (x0: number, y0: number, x1: number, y1: number) => {
-          const g = ctx.createLinearGradient(x0, y0, x1, y1);
-          g.addColorStop(0, BG);
-          g.addColorStop(1, BG_CLEAR);
-          ctx.fillStyle = g;
-          ctx.fillRect(Math.min(x0, x1), Math.min(y0, y1), Math.abs(x1 - x0) || dw, Math.abs(y1 - y0) || dh);
-        };
-        const fy0 = dh * 0.1;
-        const fx0 = dw * 0.12;
-        if (dy > ry) fade(dx, dy, dx, dy + fy0);
-        if (dy + dh < ry + rh) fade(dx, dy + dh, dx, dy + dh - fy0);
-        if (dx > rx) fade(dx, dy, dx + fx0, dy);
-        if (dx + dw < rx + rw) fade(dx + dw, dy, dx + dw - fx0, dy);
-      }
-      ctx.restore();
+      if (f.covers) return;
+      const fade = (x0: number, y0: number, x1: number, y1: number) => {
+        const g = ctx.createLinearGradient(x0, y0, x1, y1);
+        g.addColorStop(0, BG);
+        g.addColorStop(1, BG_CLEAR);
+        ctx.fillStyle = g;
+        ctx.fillRect(Math.min(x0, x1), Math.min(y0, y1), Math.abs(x1 - x0) || dw, Math.abs(y1 - y0) || dh);
+      };
+      const fy0 = dh * 0.1;
+      const fx0 = dw * 0.12;
+      if (dy > 0) fade(dx, dy, dx, dy + fy0);
+      if (dy + dh < H) fade(dx, dy + dh, dx, dy + dh - fy0);
+      if (dx > 0) fade(dx, dy, dx + fx0, dy);
+      if (dx + dw < W) fade(dx + dw, dy, dx + dw - fx0, dy);
     };
     let lastKey = '';
     let isReady = false;
@@ -171,15 +147,14 @@ export function Flight({reduced, onProgress}: Props) {
       // The turn chases the remapped target, never slower than 6 % of the
       // shot per second, faster the further behind it is.
       const target = REMAP(u);
-      if (stageState.snap) {
+      if (snap) {
         playhead = target;
-        stageState.snap = false;
+        snap = false;
       }
       const diff = target - playhead;
       const step = Math.max(0.06, Math.abs(diff) * 3.2) * dt;
       playhead = Math.abs(diff) <= step ? target : playhead + Math.sign(diff) * step;
-      stageState.t = clamp(playhead, 0, T_END);
-      stageState.u = u;
+      const t = clamp(playhead, 0, T_END);
       const onScreen = rect.bottom > 0 && rect.top < window.innerHeight;
 
       // Hero type blurs away in a stagger. The blur filter comes off as soon
@@ -214,7 +189,7 @@ export function Flight({reduced, onProgress}: Props) {
 
       // ---- paint ----------------------------------------------------------
       if (!onScreen || !W || !H) return;
-      const frameIndex = clamp(Math.round(stageState.t * LAST), 0, FRAME_COUNT - 1);
+      const frameIndex = clamp(Math.round(t * LAST), 0, FRAME_COUNT - 1);
       const key = `${frameIndex}|${W}|${H}`;
       if (!dirty && key === lastKey) return;
       const img = nearest(frameIndex);
@@ -222,12 +197,7 @@ export function Flight({reduced, onProgress}: Props) {
       lastKey = key;
       dirty = false;
 
-      const rx = 0;
-      const ry = 0;
-      const rw = W;
-      const rh = H;
-      // Portrait frames are already centred on the ring.
-      draw(img, rx, ry, rw, rh, set === 'm' ? 0.5 : FOCAL[0], FOCAL[1]);
+      draw(img);
 
       // Ready once the exact frame is on screen and a first handful has arrived.
       if (!isReady && img === frames[frameIndex] && (loaded >= Math.min(READY_AT, 6) || devFrame >= 0)) {
