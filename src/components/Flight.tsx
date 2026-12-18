@@ -4,13 +4,13 @@ import {FRAME_COUNT, LAST, RING, canvasDpr, fitFrame, pointOnScreen, frameUrl, l
 import {clamp, pinProgress, range} from '../lib/math';
 import {onFrame} from '../lib/scroll';
 import {createStations} from '../lib/stations';
-import {HERO_OUT, OUTRO_IN, REMAP, STATION_COUNT, STATION_FRAMES, STOP_FRAMES, T_END} from '../lib/timeline';
+import {HERO_OUT, OUTRO_IN, REMAP, STATION_COUNT, STATION_FRAMES, T_END} from '../lib/timeline';
 import {HeroCopy} from './HeroCopy';
 import {Outro} from './Outro';
 import {Explainer, createExplainer} from './Explainer';
 
-/** Frames spread across the film that must be decoded before the preloader lifts. */
-const READY_AT = 28;
+/** Frames that must be in before the preloader lifts: the five stations and the first ride. */
+const READY_AT = 18;
 const BG = '#0b0908';
 const BG_CLEAR = 'rgba(11, 9, 8, 0)';
 
@@ -44,21 +44,22 @@ export function Flight({reduced, onProgress}: Props) {
 
     // Dev only: `?u=0.3` opens the page at that point of the flight, for screenshots.
     let devFrame = -1;
-    let snap = false;
     if (import.meta.env.DEV) {
       const u = Number(new URLSearchParams(location.search).get('u'));
       if (u > 0) {
         const span = section.offsetHeight - window.innerHeight;
         window.scrollTo({top: section.offsetTop + u * span, behavior: 'instant'});
-        snap = true;
         devFrame = Math.round(REMAP(u) * LAST);
       }
     }
 
     // ---- frames ---------------------------------------------------------
     let frames: (HTMLImageElement | undefined)[] = [];
-    let loaded = 0;
     let dirty = true;
+    let needed = 0;
+    /** The frame the scroll asks for, and the image last painted for it. */
+    let shownIndex = 0;
+    let shownImg: HTMLImageElement | undefined;
     let set: FrameSet | null = null;
     let cancel = () => {};
     const pickSet = () => {
@@ -67,15 +68,20 @@ export function Flight({reduced, onProgress}: Props) {
       cancel();
       set = next;
       frames = new Array(FRAME_COUNT);
-      loaded = 0;
-      // The hero frame, then every stop and the last frame, so each is there first.
-      const holds = [0, ...STOP_FRAMES, LAST];
-      if (devFrame >= 0) holds.unshift(devFrame);
-      cancel = loadFrames(set, holds, (i, img) => {
+      needed = 0;
+      // Every station first, then each ride in turn, so the next one is always in ahead of time.
+      const order: number[] = [...STATION_FRAMES];
+      if (devFrame >= 0) order.unshift(devFrame);
+      for (let k = 0; k < STATION_FRAMES.length - 1; k++)
+        for (let f = STATION_FRAMES[k] + 1; f < STATION_FRAMES[k + 1]; f++) order.push(f);
+      cancel = loadFrames(set, order, (i, img) => {
         frames[i] = img;
-        loaded++;
-        if (loaded <= READY_AT + 1) onProgress?.(Math.min(1, loaded / READY_AT));
-        dirty = true;
+        // The page opens once the stations and the whole first ride are in.
+        if (i <= STATION_FRAMES[1] || (STATION_FRAMES as readonly number[]).includes(i)) {
+          needed++;
+          onProgress?.(Math.min(1, needed / READY_AT));
+        }
+        if (i === shownIndex && img !== shownImg) dirty = true;
       });
     };
     pickSet();
@@ -136,32 +142,17 @@ export function Flight({reduced, onProgress}: Props) {
     let lastKey = '';
     let isReady = false;
 
-    let playhead = 0;
-    let last = performance.now();
     let heroNodes: HTMLElement[] = [];
     let heroK = -1;
     let outroK = -1;
 
-    const tick = (now: number) => {
-      const dt = Math.min(0.05, (now - last) / 1000);
-      last = now;
+    const tick = () => {
       const {p: u, rect} = pinProgress(section);
-
-      // The turn chases the remapped target, never slower than 6 % of the
-      // shot per second, faster the further behind it is.
-      const target = REMAP(u);
-      if (snap) {
-        playhead = target;
-        snap = false;
-      }
-      const diff = target - playhead;
-      const step = Math.max(0.06, Math.abs(diff) * 3.2) * dt;
-      playhead = Math.abs(diff) <= step ? target : playhead + Math.sign(diff) * step;
-      const t = clamp(playhead, 0, T_END);
+      // The frame follows the scroll directly: the ride itself is the easing.
+      const t = clamp(REMAP(u), 0, T_END);
       const onScreen = rect.bottom > 0 && rect.top < window.innerHeight;
 
-      // Hero type blurs away in a stagger. The blur filter comes off as soon
-      // as a line is fully in or fully out, so no layer keeps paying for it.
+      // Hero type leaves in a stagger: opacity and a short rise, nothing else.
       const hk = range(u, HERO_OUT[0], HERO_OUT[1]);
       if (hk !== heroK && heroRef.current) {
         heroK = hk;
@@ -170,8 +161,6 @@ export function Flight({reduced, onProgress}: Props) {
         heroNodes.forEach((n, i) => {
           const k = clamp((hk - i * stagger) / 0.6);
           n.style.opacity = String(1 - k);
-          const moving = k > 0.001 && k < 0.999;
-          n.style.filter = moving ? `blur(${(k * 14).toFixed(2)}px)` : 'none';
           n.style.transform = k > 0.001 ? `translate3d(0, ${(-k * 26).toFixed(1)}px, 0)` : '';
         });
         heroRef.current.style.visibility = hk >= 1 ? 'hidden' : 'visible';
@@ -190,23 +179,25 @@ export function Flight({reduced, onProgress}: Props) {
         if (dimRef.current) dimRef.current.style.opacity = (ok * 0.55).toFixed(3);
       }
 
+      // Ready once the exact frame is on screen and a first handful has arrived.
+      if (!isReady && shownImg && shownImg === frames[shownIndex] && (needed >= 6 || devFrame >= 0)) {
+        isReady = true;
+        (window as unknown as {__ready?: boolean}).__ready = true;
+      }
+
       // ---- paint ----------------------------------------------------------
       if (!onScreen || !W || !H) return;
       const frameIndex = clamp(Math.round(t * LAST), 0, FRAME_COUNT - 1);
+      shownIndex = frameIndex;
       const key = `${frameIndex}|${W}|${H}`;
       if (!dirty && key === lastKey) return;
       const img = nearest(frameIndex);
       if (!img) return;
       lastKey = key;
       dirty = false;
+      shownImg = img;
 
       draw(img);
-
-      // Ready once the exact frame is on screen and a first handful has arrived.
-      if (!isReady && img === frames[frameIndex] && (loaded >= Math.min(READY_AT, 6) || devFrame >= 0)) {
-        isReady = true;
-        (window as unknown as {__ready?: boolean}).__ready = true;
-      }
     };
 
     const off = onFrame(tick, 0);

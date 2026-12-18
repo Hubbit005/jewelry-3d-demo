@@ -224,7 +224,7 @@ body {
 /* ---- Film grain ---------------------------------------------------------- */
 .grain {
   position: fixed;
-  inset: -50%;
+  inset: -10%;
   z-index: 60;
   pointer-events: none;
   opacity: 0.06;
