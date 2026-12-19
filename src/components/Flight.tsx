@@ -1,6 +1,6 @@
 import {useEffect, useRef} from 'react';
 import {details, type Detail} from '../content';
-import {FOCAL, FRAME_COUNT, LAST, RING, canvasDpr, fitFrame, pointOnScreen, frameUrl, loadFrames, pickFrameSet, type FrameSet} from '../lib/frames';
+import {FOCAL, FRAME_COUNT, LAST, RING, blobOf, canvasDpr, fitFrame, pointOnScreen, frameUrl, loadFrames, pickFrameSet, type FrameSet} from '../lib/frames';
 import {clamp, pinProgress, range} from '../lib/math';
 import {onFrame} from '../lib/scroll';
 import {HERO_OUT, OUTRO_IN, REMAP, T_END, segmentAt} from '../lib/timeline';
@@ -72,13 +72,52 @@ export function Flight({reduced, onProgress}: Props) {
     let needed = 0;
     /** The frame the scroll asks for, and the image last painted for it. */
     let shownIndex = 0;
-    let shownImg: HTMLImageElement | undefined;
+    let shownExact = false;
     let set: FrameSet | null = null;
     let cancel = () => {};
+
+    // Frames around the playhead, decoded ahead off the main thread, so
+    // drawing one never stops to decode a WebP.
+    const bitmaps = new Map<number, ImageBitmap>();
+    const decoding = new Set<number>();
+    let generation = 0;
+    const AHEAD = 5;
+    const dropBitmaps = () => {
+      bitmaps.forEach((b) => b.close());
+      bitmaps.clear();
+      decoding.clear();
+      generation++;
+    };
+    const warm = (centre: number) => {
+      for (const [k, b] of bitmaps)
+        if (k < centre - AHEAD || k > centre + AHEAD) {
+          b.close();
+          bitmaps.delete(k);
+        }
+      for (let k = Math.max(0, centre - AHEAD); k <= Math.min(LAST, centre + AHEAD); k++) {
+        const img = frames[k];
+        const blob = img && blobOf.get(img);
+        if (!blob || bitmaps.has(k) || decoding.has(k)) continue;
+        decoding.add(k);
+        const gen = generation;
+        createImageBitmap(blob).then(
+          (b) => {
+            decoding.delete(k);
+            if (gen !== generation || Math.abs(k - shownIndex) > AHEAD) return b.close();
+            bitmaps.set(k, b);
+            if (k === shownIndex || k === shownIndex + 1) dirty = true;
+          },
+          () => decoding.delete(k),
+        );
+      }
+    };
+    /** A frame to draw: its decoded bitmap when there is one. */
+    
     const pickSet = () => {
       const next = pickFrameSet();
       if (next === set) return;
       cancel();
+      dropBitmaps();
       set = next;
       frames = new Array(FRAME_COUNT);
       needed = 0;
@@ -123,13 +162,30 @@ export function Flight({reduced, onProgress}: Props) {
       ctx.imageSmoothingQuality = 'high';
       ctx.fillStyle = BG;
       ctx.fillRect(0, 0, W, H);
+      renderShade();
       dirty = true;
     };
     const ro = new ResizeObserver(resize);
     ro.observe(canvas);
 
+    /** The shadow floor, rendered once per size. */
+    let shade: HTMLCanvasElement | null = null;
+    const renderShade = () => {
+      shade = document.createElement('canvas');
+      shade.width = canvas.width;
+      shade.height = canvas.height;
+      const c = shade.getContext('2d')!;
+      const g = c.createRadialGradient(0, 0, 0, 0, 0, 1);
+      g.addColorStop(0.58, BG_CLEAR);
+      g.addColorStop(1, 'rgba(11, 9, 8, 0.6)');
+      c.translate(shade.width / 2, shade.height * 0.42);
+      c.scale(1.2 * shade.width, 0.85 * shade.height);
+      c.fillStyle = g;
+      c.fillRect(-1, -1, 2, 2);
+    };
+
     /** Paints a frame over the whole canvas, the ring on the centre, and the next one over it at `mix`. */
-    const draw = (img: HTMLImageElement, next: HTMLImageElement | undefined, mix: number) => {
+    const draw = (img: CanvasImageSource, next: CanvasImageSource | undefined, mix: number) => {
       const f = fitFrame(set!, W, H);
       const {dx, dy, dw, dh} = f;
       if (!f.covers) {
@@ -142,6 +198,9 @@ export function Flight({reduced, onProgress}: Props) {
         ctx.drawImage(next, dx, dy, dw, dh);
         ctx.globalAlpha = 1;
       }
+      // A floor of shadow so the type reads over any frame: radial-gradient(120% 85% at 50% 42%,
+      // transparent 58%, ink at 0.6), painted here rather than as a layer over the canvas.
+      if (shade) ctx.drawImage(shade, 0, 0, W, H);
       if (f.covers) return;
       const fade = (x0: number, y0: number, x1: number, y1: number) => {
         const g = ctx.createLinearGradient(x0, y0, x1, y1);
@@ -185,6 +244,7 @@ export function Flight({reduced, onProgress}: Props) {
 
     /** Film position in frames, chasing the scroll. */
     let playhead = -1;
+    let filmOn = false;
     let lastTime = 0;
 
     const tick = (time: number) => {
@@ -196,6 +256,11 @@ export function Flight({reduced, onProgress}: Props) {
       else playhead += (goal - playhead) * (1 - Math.exp(-12 * dt));
       if (Math.abs(goal - playhead) < 0.002) playhead = goal;
       const onScreen = rect.bottom > 0 && rect.top < window.innerHeight;
+      // The film carries its own grain; the page's grain layer rests while it is on screen.
+      if (onScreen !== filmOn) {
+        filmOn = onScreen;
+        document.documentElement.classList.toggle('film-on', onScreen);
+      }
 
       // Hero type leaves in a stagger: opacity and a short rise, nothing else.
       const hk = range(u, HERO_OUT[0], HERO_OUT[1]);
@@ -225,7 +290,7 @@ export function Flight({reduced, onProgress}: Props) {
       }
 
       // Ready once the exact frame is on screen and the set is in (or the wait gave up).
-      if (!isReady && shownImg && shownImg === frames[shownIndex] && (needed >= FRAME_COUNT || gaveUp)) {
+      if (!isReady && shownExact && (needed >= FRAME_COUNT || gaveUp)) {
         isReady = true;
         (window as unknown as {__ready?: boolean}).__ready = true;
       }
@@ -255,17 +320,23 @@ export function Flight({reduced, onProgress}: Props) {
       const frameIndex = clamp(Math.floor(playhead), 0, LAST);
       // Fraction in 1/256 steps: finer than the eye sees, and a still playhead paints nothing.
       const mix = frameIndex < LAST ? Math.round((playhead - frameIndex) * 256) / 256 : 0;
+      if (frameIndex !== shownIndex || !bitmaps.size) warm(frameIndex);
       shownIndex = frameIndex;
       const key = `${frameIndex}|${mix}|${W}|${H}`;
       if (!dirty && key === lastKey) return;
-      const img = nearest(frameIndex);
-      if (!img) return;
+      // A decoded frame, else the closest decoded neighbour; a raw image only
+      // before any is decoded, since drawing one decodes it on the spot.
+      let base: CanvasImageSource | undefined = bitmaps.get(frameIndex);
+      const exact = Boolean(base);
+      for (let d = 1; !base && d <= AHEAD; d++) base = bitmaps.get(frameIndex - d) ?? bitmaps.get(frameIndex + d);
+      if (!base && !bitmaps.size) base = nearest(frameIndex);
+      if (!base) return;
       lastKey = key;
       dirty = false;
-      shownImg = img;
+      shownExact = exact || base === frames[frameIndex];
 
-      // No crossfade when the next frame is not in yet.
-      draw(img, mix > 0 ? frames[frameIndex + 1] : undefined, mix);
+      // No crossfade when the next frame is not decoded yet.
+      draw(base, exact && mix > 0 ? bitmaps.get(frameIndex + 1) : undefined, mix);
     };
 
     const off = onFrame(tick, 0);
@@ -278,6 +349,8 @@ export function Flight({reduced, onProgress}: Props) {
     return () => {
       off();
       cancel();
+      dropBitmaps();
+      document.documentElement.classList.remove('film-on');
       ro.disconnect();
       window.clearTimeout(giveUp);
       window.removeEventListener('resize', onResize);
@@ -328,11 +401,6 @@ export function Flight({reduced, onProgress}: Props) {
     <section ref={root} id="flight" data-theme="night" aria-labelledby="flight-title" className="relative h-[300svh] text-fg">
       <div className="sticky top-0 h-svh overflow-hidden bg-ink">
         <canvas ref={canvasRef} aria-hidden className="absolute inset-0 h-full w-full" />
-        {/* A floor of shadow so the type reads over any frame. */}
-        <div
-          aria-hidden
-          className="pointer-events-none absolute inset-0 z-[1] bg-[radial-gradient(120%_85%_at_50%_42%,transparent_58%,rgb(11_9_8/0.6))]"
-        />
         <div ref={dimRef} aria-hidden style={{opacity: 0}} className="pointer-events-none absolute inset-0 z-[2] bg-ink" />
         <HeroCopy ref={heroRef} />
         <h2 id="flight-title" className="sr-only">

@@ -42,7 +42,7 @@ export function Explainer({ref}: {ref?: Ref<HTMLDivElement>}) {
           data-box
           aria-labelledby={`detail-${d.id}`}
           style={{opacity: 0}}
-          className="absolute top-0 left-0 border border-fg/15 bg-ink/60 p-7 text-fg backdrop-blur-[12px]"
+          className="absolute top-0 left-0 border border-fg/15 bg-ink/80 p-7 text-fg"
         >
           <p data-k className="label text-accent-soft">
             {d.eyebrow}

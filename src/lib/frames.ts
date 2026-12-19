@@ -118,9 +118,16 @@ function loadOrder(count: number, priority: number[]): number[] {
  * would stall a loader worker for good; it gets 1.5 s, then the frame is
  * used as it is (it decodes on first paint instead).
  */
-function loadOne(src: string): Promise<HTMLImageElement> {
+/** The compressed file behind each loaded frame, for decoding off the main thread. */
+export const blobOf = new WeakMap<HTMLImageElement, Blob>();
+
+async function loadOne(src: string): Promise<HTMLImageElement> {
+  const res = await fetch(src);
+  if (!res.ok) throw new Error(`Failed to load ${src}`);
+  const blob = await res.blob();
   return new Promise((resolve, reject) => {
     const img = new Image();
+    blobOf.set(img, blob);
     img.decoding = 'async';
     img.onerror = () => reject(new Error(`Failed to load ${src}`));
     img.onload = () => {
@@ -133,7 +140,7 @@ function loadOne(src: string): Promise<HTMLImageElement> {
       img.decode().then(finish, finish);
       window.setTimeout(finish, 1500);
     };
-    img.src = src;
+    img.src = URL.createObjectURL(blob);
   });
 }
 
