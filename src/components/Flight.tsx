@@ -8,8 +8,6 @@ import {HeroCopy} from './HeroCopy';
 import {Outro} from './Outro';
 import {Explainer} from './Explainer';
 
-/** Frames that must be in before the preloader lifts: the opening stretch of the turn. */
-const READY_AT = 15;
 const BG = '#0b0908';
 const BG_CLEAR = 'rgba(11, 9, 8, 0)';
 
@@ -20,8 +18,8 @@ type Props = {reduced: boolean; onProgress?: (loaded: number) => void};
  * cards, the closing line. Reads its own scroll progress every frame, paints
  * the film frame for the current time onto a canvas and writes styles
  * straight onto the DOM. Nothing goes through React state while scrolling.
- * Each paint is one whole frame of the film: no blending between frames and
- * no enlarging past the frame's own pixels.
+ * The playhead chases the scroll with an exponential ease; between two whole
+ * frames the next one is laid over the current at the fractional share.
  */
 export function Flight({reduced, onProgress}: Props) {
   const root = useRef<HTMLElement>(null);
@@ -68,21 +66,24 @@ export function Flight({reduced, onProgress}: Props) {
       set = next;
       frames = new Array(FRAME_COUNT);
       needed = 0;
+      // The opening stretch first, then coarse to fine; the preloader waits for the whole set.
       const order: number[] = [];
       if (devFrame >= 0) order.push(devFrame);
-      for (let f = 0; f < READY_AT; f++) order.push(f);
+      for (let f = 0; f < 15; f++) order.push(f);
       cancel = loadFrames(set, order, (i, img) => {
         frames[i] = img;
-        if (i < READY_AT) {
-          needed++;
-          onProgress?.(Math.min(1, needed / READY_AT));
-        }
-        if (i === shownIndex && img !== shownImg) dirty = true;
+        needed++;
+        onProgress?.(Math.min(1, needed / FRAME_COUNT));
+        if (i === shownIndex || i === shownIndex + 1) dirty = true;
       });
     };
     pickSet();
     // Never hold the page hostage on a slow connection.
-    const giveUp = window.setTimeout(() => onProgress?.(1), 6000);
+    let gaveUp = false;
+    const giveUp = window.setTimeout(() => {
+      gaveUp = true;
+      onProgress?.(1);
+    }, 6000);
 
     const nearest = (i: number) => {
       for (let d = 0; d < FRAME_COUNT; d++) {
@@ -111,8 +112,8 @@ export function Flight({reduced, onProgress}: Props) {
     const ro = new ResizeObserver(resize);
     ro.observe(canvas);
 
-    /** Paints a frame over the whole canvas, the ring on the centre. */
-    const draw = (img: HTMLImageElement) => {
+    /** Paints a frame over the whole canvas, the ring on the centre, and the next one over it at `mix`. */
+    const draw = (img: HTMLImageElement, next: HTMLImageElement | undefined, mix: number) => {
       const f = fitFrame(set!, W, H);
       const {dx, dy, dw, dh} = f;
       if (!f.covers) {
@@ -120,6 +121,11 @@ export function Flight({reduced, onProgress}: Props) {
         ctx.fillRect(0, 0, W, H);
       }
       ctx.drawImage(img, dx, dy, dw, dh);
+      if (next && mix > 0) {
+        ctx.globalAlpha = mix;
+        ctx.drawImage(next, dx, dy, dw, dh);
+        ctx.globalAlpha = 1;
+      }
       if (f.covers) return;
       const fade = (x0: number, y0: number, x1: number, y1: number) => {
         const g = ctx.createLinearGradient(x0, y0, x1, y1);
@@ -142,10 +148,18 @@ export function Flight({reduced, onProgress}: Props) {
     let heroK = -1;
     let outroK = -1;
 
-    const tick = () => {
+    /** Film position in frames, chasing the scroll. */
+    let playhead = -1;
+    let lastTime = 0;
+
+    const tick = (time: number) => {
       const {p: u, rect} = pinProgress(section);
-      // The frame follows the scroll directly: the ride itself is the easing.
-      const t = clamp(REMAP(u), 0, T_END);
+      const target = clamp(REMAP(u), 0, T_END) * LAST;
+      const dt = lastTime ? Math.min(0.1, (time - lastTime) / 1000) : 0;
+      lastTime = time;
+      if (playhead < 0) playhead = target;
+      else playhead += (target - playhead) * (1 - Math.exp(-12 * dt));
+      if (Math.abs(target - playhead) < 0.002) playhead = target;
       const onScreen = rect.bottom > 0 && rect.top < window.innerHeight;
 
       // Hero type leaves in a stagger: opacity and a short rise, nothing else.
@@ -175,17 +189,19 @@ export function Flight({reduced, onProgress}: Props) {
         if (dimRef.current) dimRef.current.style.opacity = (ok * 0.55).toFixed(3);
       }
 
-      // Ready once the exact frame is on screen and a first handful has arrived.
-      if (!isReady && shownImg && shownImg === frames[shownIndex] && (needed >= 6 || devFrame >= 0)) {
+      // Ready once the exact frame is on screen and the set is in (or the wait gave up).
+      if (!isReady && shownImg && shownImg === frames[shownIndex] && (needed >= FRAME_COUNT || gaveUp)) {
         isReady = true;
         (window as unknown as {__ready?: boolean}).__ready = true;
       }
 
       // ---- paint ----------------------------------------------------------
       if (!onScreen || !W || !H) return;
-      const frameIndex = clamp(Math.round(t * LAST), 0, FRAME_COUNT - 1);
+      const frameIndex = clamp(Math.floor(playhead), 0, LAST);
+      // Fraction in 1/256 steps: finer than the eye sees, and a still playhead paints nothing.
+      const mix = frameIndex < LAST ? Math.round((playhead - frameIndex) * 256) / 256 : 0;
       shownIndex = frameIndex;
-      const key = `${frameIndex}|${W}|${H}`;
+      const key = `${frameIndex}|${mix}|${W}|${H}`;
       if (!dirty && key === lastKey) return;
       const img = nearest(frameIndex);
       if (!img) return;
@@ -193,7 +209,8 @@ export function Flight({reduced, onProgress}: Props) {
       dirty = false;
       shownImg = img;
 
-      draw(img);
+      // No crossfade when the next frame is not in yet.
+      draw(img, mix > 0 ? frames[frameIndex + 1] : undefined, mix);
     };
 
     const off = onFrame(tick, 0);
@@ -250,7 +267,7 @@ export function Flight({reduced, onProgress}: Props) {
   }
 
   return (
-    <section ref={root} id="flight" data-theme="night" aria-labelledby="flight-title" className="relative h-[500svh] text-fg">
+    <section ref={root} id="flight" data-theme="night" aria-labelledby="flight-title" className="relative h-[300svh] text-fg">
       <div className="sticky top-0 h-svh overflow-hidden bg-ink">
         <canvas ref={canvasRef} aria-hidden className="absolute inset-0 h-full w-full" />
         {/* A floor of shadow so the type reads over any frame. */}
