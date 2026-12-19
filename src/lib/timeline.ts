@@ -1,4 +1,4 @@
-import {timeAtTurn} from './frames';
+import {TURN, timeAtTurn} from './frames';
 import {clamp, range} from './math';
 
 /**
@@ -19,3 +19,21 @@ export const T_END = 1;
 /** The hero type is gone by the time the ring starts turning; the closing line comes in once it stops. */
 export const HERO_OUT: [number, number] = [0, U0];
 export const OUTRO_IN: [number, number] = [U1, 1];
+
+/** Frames where the ruby, the claws and the pavé read best. */
+export const DETAIL_FRAMES = [14, 49, 71] as const;
+/** Half the length of each detail's stretch of scroll. */
+const HALF = 0.09;
+
+/**
+ * Each detail's stretch of scroll, [start, end]: centred where its frame
+ * shows, ± HALF. The ruby's would start before the turn does, so it starts
+ * at U0 instead; the stretches never overlap.
+ */
+export const SEGMENTS: [number, number][] = DETAIL_FRAMES.map((f) => {
+  const c = uAtTurn(TURN[f]);
+  return [Math.max(U0, c - HALF), Math.min(U1, c + HALF)];
+});
+
+/** Index of the stretch `u` is in, or -1. */
+export const segmentAt = (u: number) => SEGMENTS.findIndex(([a, b]) => u >= a && u <= b);

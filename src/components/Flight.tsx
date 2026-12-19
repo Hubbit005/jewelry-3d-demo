@@ -1,17 +1,33 @@
 import {useEffect, useRef} from 'react';
-import {details} from '../content';
-import {FOCAL, FRAME_COUNT, LAST, canvasDpr, fitFrame, frameUrl, loadFrames, pickFrameSet, type FrameSet} from '../lib/frames';
+import {details, type Detail} from '../content';
+import {FOCAL, FRAME_COUNT, LAST, RING, canvasDpr, fitFrame, pointOnScreen, frameUrl, loadFrames, pickFrameSet, type FrameSet} from '../lib/frames';
 import {clamp, pinProgress, range} from '../lib/math';
 import {onFrame} from '../lib/scroll';
-import {HERO_OUT, OUTRO_IN, REMAP, T_END} from '../lib/timeline';
+import {HERO_OUT, OUTRO_IN, REMAP, T_END, segmentAt} from '../lib/timeline';
 import {HeroCopy} from './HeroCopy';
 import {Outro} from './Outro';
-import {Explainer} from './Explainer';
+import {Explainer, createExplainer} from './Explainer';
 
 const BG = '#0b0908';
 const BG_CLEAR = 'rgba(11, 9, 8, 0)';
 
 type Props = {reduced: boolean; onProgress?: (loaded: number) => void};
+
+/** Where a detail sits at film position `frame`: its track, linear between keyframes. */
+function trackAt(d: Detail, frame: number): [number, number] {
+  const k = d.track;
+  if (frame <= k[0][0]) return [k[0][1], k[0][2]];
+  for (let n = 1; n < k.length; n++) {
+    if (frame <= k[n][0]) {
+      const a = k[n - 1];
+      const b = k[n];
+      const m = (frame - a[0]) / (b[0] - a[0]);
+      return [a[1] + (b[1] - a[1]) * m, a[2] + (b[2] - a[2]) * m];
+    }
+  }
+  const z = k[k.length - 1];
+  return [z[1], z[2]];
+}
 
 /**
  * The pinned section: the ring turning over the table, three stops with
@@ -144,6 +160,25 @@ export function Flight({reduced, onProgress}: Props) {
     let lastKey = '';
     let isReady = false;
 
+    // ---- explainers --------------------------------------------------------
+    const explainer = createExplainer(explainRef.current!);
+    /** The stretch of scroll the page is in, -1 between them. */
+    let segment = -1;
+    let lastPoint = '';
+    /** Detail i on screen at the current playhead, and the ring's left and right edge. */
+    const target = (i: number) => {
+      const f = fitFrame(set!, W, H);
+      const half = (RING[1] * f.dh) / 2;
+      const point = pointOnScreen(set!, f, trackAt(details[i], playhead));
+      return [point, [W / 2 - half, W / 2 + half]] as [[number, number], [number, number]];
+    };
+    const open = (i: number) => {
+      if (segment !== i) return;
+      const [point, ring] = target(i);
+      lastPoint = '';
+      explainer.show(i, point, ring);
+    };
+
     let heroNodes: HTMLElement[] = [];
     let heroK = -1;
     let outroK = -1;
@@ -154,12 +189,12 @@ export function Flight({reduced, onProgress}: Props) {
 
     const tick = (time: number) => {
       const {p: u, rect} = pinProgress(section);
-      const target = clamp(REMAP(u), 0, T_END) * LAST;
+      const goal = clamp(REMAP(u), 0, T_END) * LAST;
       const dt = lastTime ? Math.min(0.1, (time - lastTime) / 1000) : 0;
       lastTime = time;
-      if (playhead < 0) playhead = target;
-      else playhead += (target - playhead) * (1 - Math.exp(-12 * dt));
-      if (Math.abs(target - playhead) < 0.002) playhead = target;
+      if (playhead < 0) playhead = goal;
+      else playhead += (goal - playhead) * (1 - Math.exp(-12 * dt));
+      if (Math.abs(goal - playhead) < 0.002) playhead = goal;
       const onScreen = rect.bottom > 0 && rect.top < window.innerHeight;
 
       // Hero type leaves in a stagger: opacity and a short rise, nothing else.
@@ -195,8 +230,28 @@ export function Flight({reduced, onProgress}: Props) {
         (window as unknown as {__ready?: boolean}).__ready = true;
       }
 
+      if (!onScreen || !W || !H || !set) return;
+
+      // ---- explainers -----------------------------------------------------
+      // One at a time: entering a stretch opens its explainer, leaving fades it.
+      const seg = segmentAt(u);
+      if (seg !== segment) {
+        segment = seg;
+        if (explainer.current >= 0) {
+          const out = explainer.hide();
+          if (seg >= 0) void out.then(() => open(seg));
+        } else if (seg >= 0) open(seg);
+      }
+      if (explainer.current >= 0) {
+        const [point] = target(explainer.current);
+        const pk = `${point[0].toFixed(1)},${point[1].toFixed(1)}`;
+        if (pk !== lastPoint) {
+          lastPoint = pk;
+          explainer.track(point);
+        }
+      }
+
       // ---- paint ----------------------------------------------------------
-      if (!onScreen || !W || !H) return;
       const frameIndex = clamp(Math.floor(playhead), 0, LAST);
       // Fraction in 1/256 steps: finer than the eye sees, and a still playhead paints nothing.
       const mix = frameIndex < LAST ? Math.round((playhead - frameIndex) * 256) / 256 : 0;
@@ -215,7 +270,10 @@ export function Flight({reduced, onProgress}: Props) {
 
     const off = onFrame(tick, 0);
 
-    const onResize = () => pickSet();
+    const onResize = () => {
+      pickSet();
+      requestAnimationFrame(() => explainer.current >= 0 && explainer.place(...target(explainer.current)));
+    };
     window.addEventListener('resize', onResize);
     return () => {
       off();

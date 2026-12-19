@@ -2,9 +2,10 @@ import {type Ref} from 'react';
 import {details} from '../content';
 
 /**
- * The pointer that names a detail once the ring has stopped on it: a 1 px
- * line from the detail to a plain rectangle with the copy. The flight drives
- * it through `createExplainer`; nothing here goes through React state.
+ * The pointer that names a detail while the ring turns past it: a 1 px line
+ * from the detail to a plain rectangle with the copy. The rectangle stays
+ * put; the arrowhead follows the detail. The flight drives it through
+ * `createExplainer`; nothing here goes through React state.
  */
 
 /** Where each rectangle sits on a wide screen: top left, right, bottom left. */
@@ -32,7 +33,7 @@ export function Explainer({ref}: {ref?: Ref<HTMLDivElement>}) {
         ))}
       </div>
       <svg aria-hidden className="absolute inset-0 h-full w-full overflow-visible" fill="none">
-        <path data-line stroke="rgb(239 232 223 / 0.5)" strokeWidth="1" />
+        <path data-line pathLength={1} stroke="rgb(239 232 223 / 0.5)" strokeWidth="1" />
         <path data-head stroke="rgb(239 232 223 / 0.5)" strokeWidth="1" strokeLinecap="square" />
       </svg>
       {details.map((d) => (
@@ -86,14 +87,22 @@ function boxWidth(g: Grid, room: number) {
   return w(span);
 }
 
+type Point = [number, number];
+
 export type ExplainerControl = {
   /** Draws the line, then opens the rectangle, then the copy. `point` is the detail on screen. */
-  show: (i: number, point: [number, number], ring: [number, number]) => void;
-  /** Moves an open explainer after a resize, without animating. */
-  place: (i: number, point: [number, number], ring: [number, number]) => void;
+  show: (i: number, point: Point, ring: Point) => void;
+  /** Lays an open explainer out again after a resize, without animating. */
+  place: (point: Point, ring: Point) => void;
+  /** Moves the arrowhead to where the detail is now; the rectangle stays put. */
+  track: (point: Point) => void;
   /** Fades everything out in 250 ms. */
   hide: () => Promise<void>;
+  /** Which detail is open, or -1. */
+  readonly current: number;
 };
+
+type Geo = {x: number; y: number; w: number; h: number; phone: boolean; place: Place};
 
 /**
  * `ring` is the ring's left and right edge on screen, so a rectangle never
@@ -106,14 +115,15 @@ export function createExplainer(root: HTMLElement): ExplainerControl {
   let running: Animation[] = [];
   let fading: Animation | null = null;
   let current = -1;
+  let geo: Geo | null = null;
 
   const stop = () => {
     running.forEach((a) => a.cancel());
     running = [];
   };
 
-  /** Lays out box i and the line; returns the line's length and how the box opens. */
-  const layout = (i: number, [px, py]: [number, number], [ringL, ringR]: [number, number]) => {
+  /** Places rectangle i beside the ring, or below it on narrow and portrait screens. */
+  const layoutBox = (i: number, [ringL, ringR]: Point): Geo => {
     const W = root.clientWidth;
     const H = root.clientHeight;
     const g = readGrid(root);
@@ -146,9 +156,12 @@ export function createExplainer(root: HTMLElement): ExplainerControl {
           ? H - h - 64
           : Math.round(Math.min(H - h - 64, Math.max(nav, (H - h) / 2)));
     box.style.transform = `translate3d(${x}px, ${y}px, 0)`;
+    return {x, y, w, h, phone, place};
+  };
 
-    // The line: from the detail out to the rectangle, a diagonal then a level run.
-    const pts: [number, number][] = [];
+  /** The line from the detail out to the rectangle: a diagonal, then a level run. */
+  const drawLine = ({x, y, w, h, phone, place}: Geo, [px, py]: Point) => {
+    const pts: Point[] = [];
     if (phone) {
       pts.push([px, py + GAP], [px, y]);
     } else {
@@ -157,7 +170,7 @@ export function createExplainer(root: HTMLElement): ExplainerControl {
       const dir = ex < px ? -1 : 1;
       const run = Math.abs(ey - py);
       const kx = px + dir * run;
-      const tip: [number, number] = [px + dir * GAP, py];
+      const tip: Point = [px + dir * GAP, py];
       if (run < 1 || (dir < 0 ? kx <= ex : kx >= ex)) pts.push(tip, [ex, ey]);
       else pts.push([px + dir * GAP * Math.SQRT1_2, py + Math.sign(ey - py) * GAP * Math.SQRT1_2], [kx, ey], [ex, ey]);
     }
@@ -176,25 +189,28 @@ export function createExplainer(root: HTMLElement): ExplainerControl {
     const [l1, l2] = arm(1);
     const [r1, r2] = arm(-1);
     head.setAttribute('d', `M${l1.toFixed(1)},${l2.toFixed(1)}L${ax.toFixed(1)},${ay.toFixed(1)}L${r1.toFixed(1)},${r2.toFixed(1)}`);
-    let total = 0;
-    for (let k = 1; k < pts.length; k++) total += Math.hypot(pts[k][0] - pts[k - 1][0], pts[k][1] - pts[k - 1][1]);
-    const from = phone ? 'inset(0 0 100% 0)' : place === 'right' ? 'inset(0 100% 0 0)' : 'inset(0 0 0 100%)';
-    return {total, from, box};
   };
 
   return {
+    get current() {
+      return current;
+    },
     show(i, point, ring) {
       stop();
       fading?.cancel();
       fading = null;
       current = i;
       root.style.opacity = '1';
-      const {total, from, box} = layout(i, point, ring);
+      geo = layoutBox(i, ring);
+      drawLine(geo, point);
+      const box = boxes[i];
+      const from = geo.phone ? 'inset(0 0 100% 0)' : geo.place === 'right' ? 'inset(0 100% 0 0)' : 'inset(0 0 0 100%)';
       const texts = Array.from(box.querySelectorAll<HTMLElement>('[data-k]'));
-      line.style.strokeDasharray = `${total}`;
+      // pathLength is 1, so the dash runs the whole line however the arrowhead moves.
+      line.style.strokeDasharray = '1';
       const opts = (delay: number, duration: number): KeyframeAnimationOptions => ({delay, duration, easing: EASE, fill: 'both'});
       running = [
-        line.animate([{strokeDashoffset: total}, {strokeDashoffset: 0}], opts(0, LINE_MS)),
+        line.animate([{strokeDashoffset: 1}, {strokeDashoffset: 0}], opts(0, LINE_MS)),
         head.animate([{opacity: 0}, {opacity: 1}], opts(0, 160)),
         box.animate([{opacity: 1, clipPath: from}, {opacity: 1, clipPath: 'inset(0 0 0 0)'}], opts(LINE_MS, CLIP_MS)),
         ...texts.map((n, k) =>
@@ -208,10 +224,13 @@ export function createExplainer(root: HTMLElement): ExplainerControl {
         ),
       ];
     },
-    place(i, point, ring) {
-      if (i !== current) return;
-      const {total} = layout(i, point, ring);
-      line.style.strokeDasharray = `${total}`;
+    place(point, ring) {
+      if (current < 0) return;
+      geo = layoutBox(current, ring);
+      drawLine(geo, point);
+    },
+    track(point) {
+      if (current >= 0 && geo) drawLine(geo, point);
     },
     hide() {
       if (current < 0) return Promise.resolve();
