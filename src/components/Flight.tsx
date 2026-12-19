@@ -1,16 +1,15 @@
 import {useEffect, useRef} from 'react';
 import {details} from '../content';
-import {FOCAL, FRAME_COUNT, LAST, RING, canvasDpr, fitFrame, pointOnScreen, frameUrl, loadFrames, pickFrameSet, type FrameSet} from '../lib/frames';
+import {FOCAL, FRAME_COUNT, LAST, canvasDpr, fitFrame, frameUrl, loadFrames, pickFrameSet, type FrameSet} from '../lib/frames';
 import {clamp, pinProgress, range} from '../lib/math';
 import {onFrame} from '../lib/scroll';
-import {createStations} from '../lib/stations';
-import {HERO_OUT, OUTRO_IN, REMAP, STATION_COUNT, STATION_FRAMES, T_END} from '../lib/timeline';
+import {HERO_OUT, OUTRO_IN, REMAP, T_END} from '../lib/timeline';
 import {HeroCopy} from './HeroCopy';
 import {Outro} from './Outro';
-import {Explainer, createExplainer} from './Explainer';
+import {Explainer} from './Explainer';
 
-/** Frames that must be in before the preloader lifts: the five stations and the first ride. */
-const READY_AT = 18;
+/** Frames that must be in before the preloader lifts: the opening stretch of the turn. */
+const READY_AT = 15;
 const BG = '#0b0908';
 const BG_CLEAR = 'rgba(11, 9, 8, 0)';
 
@@ -69,15 +68,12 @@ export function Flight({reduced, onProgress}: Props) {
       set = next;
       frames = new Array(FRAME_COUNT);
       needed = 0;
-      // Every station first, then each ride in turn, so the next one is always in ahead of time.
-      const order: number[] = [...STATION_FRAMES];
-      if (devFrame >= 0) order.unshift(devFrame);
-      for (let k = 0; k < STATION_FRAMES.length - 1; k++)
-        for (let f = STATION_FRAMES[k] + 1; f < STATION_FRAMES[k + 1]; f++) order.push(f);
+      const order: number[] = [];
+      if (devFrame >= 0) order.push(devFrame);
+      for (let f = 0; f < READY_AT; f++) order.push(f);
       cancel = loadFrames(set, order, (i, img) => {
         frames[i] = img;
-        // The page opens once the stations and the whole first ride are in.
-        if (i <= STATION_FRAMES[1] || (STATION_FRAMES as readonly number[]).includes(i)) {
+        if (i < READY_AT) {
           needed++;
           onProgress?.(Math.min(1, needed / READY_AT));
         }
@@ -202,51 +198,10 @@ export function Flight({reduced, onProgress}: Props) {
 
     const off = onFrame(tick, 0);
 
-    // ---- stations ---------------------------------------------------------
-    /** Resolves once every frame of the ride from station a to b is in, or after 1.5 s. */
-    const prepare = (a: number, b: number) =>
-      new Promise<void>((resolve) => {
-        const lo = Math.min(STATION_FRAMES[a], STATION_FRAMES[b]);
-        const hi = Math.max(STATION_FRAMES[a], STATION_FRAMES[b]);
-        const t0 = performance.now();
-        const check = () => {
-          let ok = true;
-          for (let i = lo; i <= hi && ok; i++) ok = Boolean(frames[i]);
-          if (ok || performance.now() - t0 > 1500) resolve();
-          else window.setTimeout(check, 50);
-        };
-        check();
-      });
-    const explainer = createExplainer(explainRef.current!);
-    /** The detail of station `s` on screen, and the ring's left and right edge. */
-    const target = (s: number) => {
-      const f = fitFrame(set!, W, H);
-      const half = (RING[1] * f.dh) / 2;
-      return [pointOnScreen(set!, f, details[s - 1].point), [W / 2 - half, W / 2 + half]] as [[number, number], [number, number]];
-    };
-    let open = -1;
-    const offStations = createStations({
-      section,
-      count: STATION_COUNT,
-      leave: () => {
-        open = -1;
-        return explainer.hide();
-      },
-      arrive: (s) => {
-        if (s < 1 || s > details.length || !W) return;
-        open = s;
-        explainer.show(s - 1, ...target(s));
-      },
-      prepare,
-    });
-    const reflow = () => requestAnimationFrame(() => open > 0 && explainer.place(open - 1, ...target(open)));
-    window.addEventListener('resize', reflow);
     const onResize = () => pickSet();
     window.addEventListener('resize', onResize);
     return () => {
       off();
-      offStations();
-      window.removeEventListener('resize', reflow);
       cancel();
       ro.disconnect();
       window.clearTimeout(giveUp);
